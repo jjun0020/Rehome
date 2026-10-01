@@ -22,7 +22,7 @@ Update this section as your project grows.
 The commands below use the HTTPS URL for **your team's repository**:
 
 ```text
-{{REPO_HTTPS_URL}}
+https://git.infotech.monash.edu/fit2104/fit2104-2026-s2/fit2104-a5-group-repo/Lab01_Group13.git
 ```
 
 > **Important:** Make sure you are pushing to your own team's repository. Do not copy another team's repository URL.
@@ -82,7 +82,7 @@ Set the branch name to `main`, connect the folder to **your team's GitLab reposi
 
 ```bash
 git branch -M main
-git remote add origin {{REPO_HTTPS_URL}}
+git remote add origin https://git.infotech.monash.edu/fit2104/fit2104-2026-s2/fit2104-a5-group-repo/Lab01_Group13.git
 git push -u origin main
 ```
 
@@ -112,13 +112,13 @@ git remote -v
 If there is **no** `origin` remote, add your team's repository:
 
 ```bash
-git remote add origin {{REPO_HTTPS_URL}}
+git remote add origin https://git.infotech.monash.edu/fit2104/fit2104-2026-s2/fit2104-a5-group-repo/Lab01_Group13.git
 ```
 
 If `origin` already exists and points somewhere else, update it to your team's repository:
 
 ```bash
-git remote set-url origin {{REPO_HTTPS_URL}}
+git remote set-url origin https://git.infotech.monash.edu/fit2104/fit2104-2026-s2/fit2104-a5-group-repo/Lab01_Group13.git
 ```
 
 Then push the repository to GitLab:
