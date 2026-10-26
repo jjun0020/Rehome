@@ -1,0 +1,503 @@
+:root {
+    --background: #f7f4ee;
+    --paper: #fffdf9;
+    --text: #29332c;
+    --muted: #78817e;
+    --orange: #c75e39;
+    --green: #4e664c;
+    --border: #e9e5de;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--background);
+    color: var(--text);
+    font-family: Arial, Helvetica, sans-serif;
+    line-height: 1.6;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+a:focus-visible {
+    outline: 3px solid var(--green);
+    outline-offset: 5px;
+}
+
+.container {
+    width: min(1120px, calc(100% - 64px));
+    margin-inline: auto;
+}
+
+.site-header {
+    background: var(--paper);
+    border-bottom: 1px solid var(--border);
+}
+
+.header-inner {
+    min-height: 84px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.brand-mark {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    background: var(--orange);
+    color: white;
+    font-size: 25px;
+}
+
+.brand-name {
+    display: block;
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.brand-description {
+    display: block;
+    margin-top: 3px;
+    color: var(--muted);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.navigation {
+    display: flex;
+    align-items: stretch;
+    gap: 30px;
+    align-self: stretch;
+}
+
+.navigation a {
+    display: flex;
+    align-items: center;
+    padding: 12px 8px;
+    border-bottom: 2px solid transparent;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.navigation a:hover,
+.navigation a.active {
+    color: var(--orange);
+    border-bottom-color: var(--orange);
+}
+
+.hero {
+    padding: 76px 0 80px;
+    background: var(--paper);
+}
+
+.hero-grid {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    align-items: center;
+    gap: 70px;
+}
+
+.eyebrow {
+    margin: 0 0 16px;
+    color: var(--orange);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+}
+
+.hero h1 {
+    margin: 0;
+    font-size: clamp(46px, 6vw, 74px);
+    font-weight: 500;
+    letter-spacing: -4px;
+    line-height: 1.02;
+}
+
+.hero-description {
+    max-width: 440px;
+    margin: 28px 0 30px;
+    color: var(--muted);
+    font-size: 18px;
+    line-height: 1.8;
+}
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    padding: 14px 24px;
+    border-radius: 9px;
+    background: var(--orange);
+    color: white;
+    font-size: 15px;
+    font-weight: 700;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.button:hover {
+    background: #ad4c2b;
+    transform: translateY(-2px);
+}
+
+.hero-visual {
+    position: relative;
+    isolation: isolate;
+}
+
+.hero-visual::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: -40px;
+    left: -45px;
+    width: 180px;
+    height: 180px;
+    border: 1px solid #dfc6a4;
+    border-radius: 50%;
+}
+
+.hero-image {
+    display: block;
+    width: 100%;
+    height: 510px;
+    object-fit: cover;
+    border-radius: 90px 20px 90px 20px;
+    background: #ded9cf;
+}
+
+.impact-badge {
+    position: absolute;
+    bottom: 20px;
+    left: -35px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 20px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: white;
+    box-shadow: 0 12px 30px rgb(40 45 35 / 8%);
+}
+
+.badge-icon {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #f6e5dd;
+    color: var(--orange);
+    font-size: 24px;
+}
+
+.impact-badge strong {
+    display: block;
+    font-size: 13px;
+}
+
+.impact-badge small {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.impact-strip {
+    padding: 40px 0;
+    background: var(--green);
+    color: white;
+}
+
+.impact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1.6fr;
+    align-items: center;
+    gap: 30px;
+}
+
+.stat {
+    border-right: 1px solid rgb(255 255 255 / 15%);
+}
+
+.stat strong {
+    display: block;
+    font-size: 30px;
+    line-height: 1.3;
+}
+
+.stat span {
+    color: #dae2d5;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.impact-message {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.5;
+}
+
+.how-it-works {
+    padding: 90px 0;
+}
+
+.section-title {
+    max-width: 650px;
+    margin: 0;
+    font-size: clamp(32px, 4vw, 48px);
+    font-weight: 500;
+    letter-spacing: -2px;
+    line-height: 1.12;
+}
+
+.steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-top: 50px;
+}
+
+.step {
+    padding: 30px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: white;
+    box-shadow: 0 4px 12px rgb(40 45 35 / 4%);
+}
+
+.step-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+}
+
+.step-icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: #f6e5dd;
+    color: var(--orange);
+    font-size: 25px;
+}
+
+.step:nth-child(2) .step-icon {
+    background: #e3ebee;
+    color: #617d89;
+}
+
+.step:nth-child(3) .step-icon {
+    background: #e4ece1;
+    color: var(--green);
+}
+
+.step-number {
+    color: #deded6;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.step h3 {
+    margin: 0 0 10px;
+    font-size: 22px;
+    font-weight: 500;
+    letter-spacing: -0.8px;
+}
+
+.step p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.donation-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 40px;
+    margin-bottom: 70px;
+    padding: 54px 64px;
+    border-radius: 30px;
+    background: var(--orange);
+    color: white;
+}
+
+.donation-banner .eyebrow {
+    color: #f0c3a6;
+}
+
+.donation-banner h2 {
+    max-width: 650px;
+    margin: 0;
+    font-size: clamp(30px, 4vw, 46px);
+    font-weight: 500;
+    letter-spacing: -2px;
+    line-height: 1.15;
+}
+
+.button-light {
+    flex-shrink: 0;
+    background: white;
+    color: #b64d2b;
+}
+
+.button-light:hover {
+    background: #f6e5dd;
+}
+
+.site-footer {
+    padding: 24px 0;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 12px;
+    text-align: center;
+}
+
+@media (max-width: 850px) {
+    .hero-grid {
+        gap: 35px;
+    }
+
+    .hero h1 {
+        letter-spacing: -2.5px;
+    }
+
+    .hero-image {
+        height: 440px;
+    }
+
+    .impact-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .impact-message {
+        grid-column: 1 / -1;
+    }
+
+    .steps {
+        gap: 16px;
+    }
+
+    .step {
+        padding: 22px;
+    }
+
+    .donation-banner {
+        padding: 40px;
+    }
+}
+
+@media (max-width: 600px) {
+    .container {
+        width: calc(100% - 40px);
+    }
+
+    .header-inner {
+        flex-wrap: wrap;
+        gap: 12px;
+        padding-top: 18px;
+    }
+
+    .navigation {
+        justify-content: space-between;
+        width: 100%;
+        gap: 12px;
+    }
+
+    .navigation a {
+        font-size: 13px;
+    }
+
+    .hero {
+        padding: 45px 0 50px;
+    }
+
+    .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 45px;
+    }
+
+    .hero h1 {
+        font-size: 58px;
+    }
+
+    .hero-description {
+        font-size: 16px;
+    }
+
+    .hero-visual::before {
+        top: -20px;
+        left: -10px;
+        width: 130px;
+        height: 130px;
+    }
+
+    .hero-image {
+        height: 380px;
+        border-radius: 65px 16px 65px 16px;
+    }
+
+    .impact-badge {
+        bottom: 15px;
+        left: 12px;
+    }
+
+    .impact-grid {
+        gap: 15px;
+    }
+
+    .stat strong {
+        font-size: 25px;
+    }
+
+    .stat span {
+        font-size: 8px;
+    }
+
+    .stat:nth-child(3) {
+        border-right: 0;
+    }
+
+    .how-it-works {
+        padding: 60px 0;
+    }
+
+    .steps {
+        grid-template-columns: 1fr;
+        margin-top: 30px;
+    }
+
+    .donation-banner {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 28px;
+        margin-bottom: 40px;
+        padding: 34px 28px;
+        border-radius: 24px;
+    }
+}
