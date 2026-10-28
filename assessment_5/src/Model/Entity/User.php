@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Model\Entity;
 
+use Authentication\PasswordHasher\DefaultPasswordHasher;
 use Cake\ORM\Entity;
 
 /**
@@ -44,6 +45,17 @@ class User extends Entity
         'staff_notes' => true,
         'partner_agency' => true,
     ];
+
+    /**
+     * Hash password using Cakephp's supported hashing
+     */
+    protected function _setPassword(string $password): ?string
+    {
+        if (strlen($password) > 0){
+            return (new DefaultPasswordHasher())->hash($password);
+        }
+        return null;
+    }
 
     /**
      * Fields that are excluded from JSON versions of the entity.
