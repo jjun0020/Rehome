@@ -93,14 +93,13 @@ class Application extends BaseApplication
             // Get credentials.
             'authenticators' => [
                 // Read session cookie to keep user logged in.
-                'Authentication.Session',
+                'Authentication.Session' => [],
                 // Handle username (email) and password from submitted form.
                 'Authentication.Form' => [
                     'fields' => [
                         'username' => 'email',
                         'password' => 'password',
                     ],
-                    // Only attempt form authentication on this URL.
                     'loginUrl' => '/users/login',
                 ],
             ],

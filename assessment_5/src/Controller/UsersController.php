@@ -116,39 +116,51 @@ class UsersController extends AppController
 
     /**
      * Display login form and process it.
+     * Validate that user's account is active.
+     * If caseworker, validate that agency is active.
      */
     public function login()
     {
         $this->request->allowMethod(['get', 'post']);
         $result = $this->Authentication->getResult();
 
-        $result = $this->Authentication->getResult();
-
         if ($result->isValid()) {
-            $user = $this->Authentication->getIdentity();
+            $identity = $this->Authentication->getIdentity();
+            $user = $identity->getOriginalData();
 
-            $agencyInactive = $user->role === 'Caseworker'
-                && (!$user->partner_agency || $user->partner_agency->status !== 'Active');
+            // Reload with the agency attached the resolver may not apply findAuth.
+            $user = $this->Users->get($user->user_id, contain: ['PartnerAgency']);
 
-            if ($user->account_status !== 'Active' || $agencyInactive) {
-                $this->Authentication->logout();
-                $this->Flash->error(__('Invalid email or password.'));
-                return null;
+            // Check user account status is Active.
+            if ($user->account_status !== 'Active') {
+                return $this->rejectLogin();
             }
 
-            // Send user to dashboard that matches their roles after successful login.
+            // If user role is caseworker, check that partner agency is Active.
+            if ($user->role === 'Caseworker') {
+                $agency = $user->partner_agency;
+                if (!$agency || $agency->status !== 'Active') {
+                    return $this->rejectLogin();
+                }
+            }
+
+            // Redirect user to dashboard accourding to role.
             $default = $user->role === 'Staff'
                 ? ['controller' => 'Users', 'action' => 'staffDashboard']
                 : ['controller' => 'Users', 'action' => 'caseworkerDashboard'];
 
-            $target = $this->request->getQuery('redirect', $default);
-            return $this->redirect($target);
+            return $this->redirect($default);
         }
+    }
 
-        if ($this->request->is('post')) {
-            $this->Flash->error(__('Invalid email or password.'));
-        }
-
+    /**
+     * Reject user's login attempt.
+     * Display user friendly error message.
+     */
+    private function rejectLogin()
+    {
+        $this->Authentication->logout();
+        $this->Flash->error(__('Invalid email or password.'));
         return null;
     }
 
