@@ -104,4 +104,86 @@ class UsersController extends AppController
 
         return $this->redirect(['action' => 'index']);
     }
+
+    /**
+     * Exempts login page from authentication check.
+     */
+    public function beforeFilter(\Cake\Event\EventInterface $event)
+    {
+        parent::beforeFilter($event);
+        $this->Authentication->allowUnauthenticated(['login']);
+    }
+
+    /**
+     * Display login form and process it.
+     */
+    public function login()
+    {
+        $this->request->allowMethod(['get', 'post']);
+        $result = $this->Authentication->getResult();
+
+        $result = $this->Authentication->getResult();
+
+        if ($result->isValid()) {
+            $user = $this->Authentication->getIdentity();
+
+            $agencyInactive = $user->role === 'Caseworker'
+                && (!$user->partner_agency || $user->partner_agency->status !== 'Active');
+
+            if ($user->account_status !== 'Active' || $agencyInactive) {
+                $this->Authentication->logout();
+                $this->Flash->error(__('Invalid email or password.'));
+                return null;
+            }
+
+            // Send user to dashboard that matches their roles after successful login.
+            $default = $user->role === 'Staff'
+                ? ['controller' => 'Users', 'action' => 'staffDashboard']
+                : ['controller' => 'Users', 'action' => 'caseworkerDashboard'];
+
+            $target = $this->request->getQuery('redirect', $default);
+            return $this->redirect($target);
+        }
+
+        if ($this->request->is('post')) {
+            $this->Flash->error(__('Invalid email or password.'));
+        }
+
+        return null;
+    }
+
+    /**
+     * Staff Dashboard
+     */
+    public function staffDashboard()
+    {
+        // Ensure that only staff role users can see this page.
+        $identity = $this->request->getAttribute('identity');
+        if ($identity->role !== 'Staff') {
+            throw new \Cake\Http\Exception\ForbiddenException();
+        }
+    }
+
+    /**
+     * Caseworker Dashboard
+     */
+    public function caseworkerDashboard()
+    {
+        // Ensure that only caseworker role users can see this page.
+        $identity = $this->request->getAttribute('identity');
+        if ($identity->role !== 'Caseworker') {
+            throw new \Cake\Http\Exception\ForbiddenException();
+        }
+    }
+
+    /**
+     * End session.
+     * Log user out and return them to login page.
+     */
+    public function logout()
+    {
+        $this->Authentication->logout();
+        return $this->redirect(['action' => 'login']);
+    }
+
 }

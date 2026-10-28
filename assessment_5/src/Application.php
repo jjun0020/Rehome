@@ -29,6 +29,11 @@ use Cake\Http\MiddlewareQueue;
 use Cake\ORM\Locator\TableLocator;
 use Cake\Routing\Middleware\AssetMiddleware;
 use Cake\Routing\Middleware\RoutingMiddleware;
+use Authentication\AuthenticationService;
+use Authentication\AuthenticationServiceInterface;
+use Authentication\AuthenticationServiceProviderInterface;
+use Authentication\Middleware\AuthenticationMiddleware;
+use Psr\Http\Message\ServerRequestInterface;
 
 /**
  * Application setup class.
@@ -39,6 +44,7 @@ use Cake\Routing\Middleware\RoutingMiddleware;
  * @extends \Cake\Http\BaseApplication<\App\Application>
  */
 class Application extends BaseApplication
+    implements AuthenticationServiceProviderInterface
 {
     /**
      * Load all the application configuration and bootstrap logic.
@@ -55,6 +61,52 @@ class Application extends BaseApplication
             'Table',
             (new TableLocator())->allowFallbackClass(false),
         );
+    }
+
+    /**
+     * Build authentication service.
+     * 
+     * @return AuthenticationService
+     */
+    public function getAuthenticationService(ServerRequestInterface $request): AuthenticationServiceInterface
+    {
+        $service = new AuthenticationService([
+            // Redirect user to login when authentication fails.
+            'unauthenticatedRedirect' => '/users/login',
+            // query-string parameter that remembers where the user was heading,
+            // so login can send the user back after.
+            'queryParam' => 'redirect',
+            // Check submitted username (email) and password
+            'identifiers' => [
+                'Authentication.Password' => [
+                    'fields' => [
+                        'username' => 'email',
+                        'password' => 'password',
+                    ],
+                    'resolver' => [
+                        'className' => 'Authentication.Orm',
+                        'userModel' => 'Users',
+                        'finder' => 'auth',
+                    ],
+                ],
+            ],
+            // Get credentials.
+            'authenticators' => [
+                // Read session cookie to keep user logged in.
+                'Authentication.Session',
+                // Handle username (email) and password from submitted form.
+                'Authentication.Form' => [
+                    'fields' => [
+                        'username' => 'email',
+                        'password' => 'password',
+                    ],
+                    // Only attempt form authentication on this URL.
+                    'loginUrl' => '/users/login',
+                ],
+            ],
+        ]);
+
+        return $service;
     }
 
     /**
@@ -95,7 +147,10 @@ class Application extends BaseApplication
             // https://book.cakephp.org/5/en/security/csrf.html#cross-site-request-forgery-csrf-middleware
             ->add(new CsrfProtectionMiddleware([
                 'httponly' => true,
-            ]));
+            ]))
+
+            // 
+            ->add(new AuthenticationMiddleware($this));
 
         return $middlewareQueue;
     }
