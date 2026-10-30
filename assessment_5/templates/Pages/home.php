@@ -3,7 +3,10 @@
 $this->disableAutoLayout();
 
 $homeUrl = $this->Url->build('/');
-$donateUrl = $this->Url->build('/donations/add');
+$donateUrl = $this->Url->build([
+    'controller' => 'DonationOffers',
+    'action' => 'add',
+]);
 $loginUrl = $this->Url->build('/users/login');
 ?>
 <!DOCTYPE html>
