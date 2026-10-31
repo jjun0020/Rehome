@@ -1,0 +1,126 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Model\Table;
+
+use Cake\ORM\Query\SelectQuery;
+use Cake\ORM\RulesChecker;
+use Cake\ORM\Table;
+use Cake\Validation\Validator;
+
+/**
+ * Requests Model
+ *
+ * @property \App\Model\Table\UsersTable&\Cake\ORM\Association\BelongsTo $Caseworkers
+ * @property \App\Model\Table\PartnerAgenciesTable&\Cake\ORM\Association\BelongsTo $PartnerAgencies
+ *
+ * @method \App\Model\Entity\Request newEmptyEntity()
+ * @method \App\Model\Entity\Request newEntity(array $data, array $options = [])
+ * @method array<\App\Model\Entity\Request> newEntities(array $data, array $options = [])
+ * @method \App\Model\Entity\Request get(mixed $primaryKey, array|string $finder = 'all', \Psr\SimpleCache\CacheInterface|string|null $cache = null, \Closure|string|null $cacheKey = null, mixed ...$args)
+ * @method \App\Model\Entity\Request findOrCreate($search, ?callable $callback = null, array $options = [])
+ * @method \App\Model\Entity\Request patchEntity(\Cake\Datasource\EntityInterface $entity, array $data, array $options = [])
+ * @method array<\App\Model\Entity\Request> patchEntities(iterable $entities, array $data, array $options = [])
+ * @method \App\Model\Entity\Request|false save(\Cake\Datasource\EntityInterface $entity, array $options = [])
+ * @method \App\Model\Entity\Request saveOrFail(\Cake\Datasource\EntityInterface $entity, array $options = [])
+ * @method iterable<\App\Model\Entity\Request>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Request>|false saveMany(iterable $entities, array $options = [])
+ * @method iterable<\App\Model\Entity\Request>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Request> saveManyOrFail(iterable $entities, array $options = [])
+ * @method iterable<\App\Model\Entity\Request>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Request>|false deleteMany(iterable $entities, array $options = [])
+ * @method iterable<\App\Model\Entity\Request>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Request> deleteManyOrFail(iterable $entities, array $options = [])
+ */
+class RequestsTable extends Table
+{
+    /**
+     * Initialize method
+     *
+     * @param array<string, mixed> $config The configuration for the Table.
+     * @return void
+     */
+    public function initialize(array $config): void
+    {
+        parent::initialize($config);
+
+        $this->setTable('requests');
+        $this->setDisplayField('client_household_suburb');
+        $this->setPrimaryKey('request_id');
+
+        $this->belongsTo('Caseworkers', [
+            'foreignKey' => 'caseworker_id',
+            'className' => 'Users',
+            'joinType' => 'INNER',
+        ]);
+        $this->belongsTo('PartnerAgencies', [
+            'foreignKey' => 'partner_agency_id',
+            'joinType' => 'INNER',
+        ]);
+    }
+
+    /**
+     * Default validation rules.
+     *
+     * @param \Cake\Validation\Validator $validator Validator instance.
+     * @return \Cake\Validation\Validator
+     */
+    public function validationDefault(Validator $validator): Validator
+    {
+        $validator
+            ->integer('caseworker_id')
+            ->notEmptyString('caseworker_id');
+
+        $validator
+            ->integer('partner_agency_id')
+            ->notEmptyString('partner_agency_id');
+
+        $validator
+            ->scalar('client_household_suburb')
+            ->maxLength('client_household_suburb', 128)
+            ->requirePresence('client_household_suburb', 'create')
+            ->notEmptyString('client_household_suburb');
+
+        $validator
+            ->scalar('priority')
+            ->notEmptyString('priority');
+
+        $validator
+            ->scalar('status')
+            ->notEmptyString('status');
+
+        $validator
+            ->scalar('staff_decision_notes')
+            ->allowEmptyString('staff_decision_notes');
+
+        $validator
+            ->scalar('decline_or_closure_reason')
+            ->allowEmptyString('decline_or_closure_reason');
+
+        $validator
+            ->dateTime('submitted_at')
+            ->allowEmptyDateTime('submitted_at');
+
+        $validator
+            ->scalar('relevant_circumstances')
+            ->requirePresence('relevant_circumstances', 'create')
+            ->notEmptyString('relevant_circumstances');
+
+        $validator
+            ->scalar('transport_constraints')
+            ->allowEmptyString('transport_constraints');
+
+        return $validator;
+    }
+
+    /**
+     * Returns a rules checker object that will be used for validating
+     * application integrity.
+     *
+     * @param \Cake\ORM\RulesChecker $rules The rules object to be modified.
+     * @return \Cake\ORM\RulesChecker
+     */
+    public function buildRules(RulesChecker $rules): RulesChecker
+    {
+        $rules->add($rules->existsIn(['caseworker_id'], 'Caseworkers'), ['errorField' => 'caseworker_id']);
+        $rules->add($rules->existsIn(['partner_agency_id'], 'PartnerAgencies'), ['errorField' => 'partner_agency_id']);
+
+        return $rules;
+    }
+}
