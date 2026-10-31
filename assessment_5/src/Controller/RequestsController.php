@@ -174,7 +174,7 @@ class RequestsController extends AppController
                         $line = $requestItems->newEmptyEntity();
                         $line->request_id = $request->request_id;
                         $line->item_id = $item->item_id;
-                        $line->status = 'Requested';
+                        $line->status = 'Pending';
                         if (!$requestItems->save($line)) {
                             return false;
                         }
