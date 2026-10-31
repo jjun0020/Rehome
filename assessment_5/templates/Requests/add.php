@@ -1,38 +1,40 @@
-<?php
-/**
- * @var \App\View\AppView $this
- * @var \App\Model\Entity\Request $request
- * @var \Cake\Collection\CollectionInterface|string[] $caseworkers
- * @var \Cake\Collection\CollectionInterface|string[] $partnerAgencies
- */
-?>
-<div class="row">
-    <aside class="column">
-        <div class="side-nav">
-            <h4 class="heading"><?= __('Actions') ?></h4>
-            <?= $this->Html->link(__('List Requests'), ['action' => 'index'], ['class' => 'side-nav-item']) ?>
-        </div>
-    </aside>
-    <div class="column column-80">
-        <div class="requests form content">
-            <?= $this->Form->create($request) ?>
-            <fieldset>
-                <legend><?= __('Add Request') ?></legend>
-                <?php
-                    echo $this->Form->control('caseworker_id', ['options' => $caseworkers]);
-                    echo $this->Form->control('partner_agency_id', ['options' => $partnerAgencies]);
-                    echo $this->Form->control('client_household_suburb');
-                    echo $this->Form->control('priority');
-                    echo $this->Form->control('status');
-                    echo $this->Form->control('staff_decision_notes');
-                    echo $this->Form->control('decline_or_closure_reason');
-                    echo $this->Form->control('submitted_at', ['empty' => true]);
-                    echo $this->Form->control('relevant_circumstances');
-                    echo $this->Form->control('transport_constraints');
-                ?>
-            </fieldset>
-            <?= $this->Form->button(__('Submit')) ?>
-            <?= $this->Form->end() ?>
-        </div>
-    </div>
-</div>
+<h2>Items in this request</h2>
+<ul class="request-items">
+<?php foreach ($cartItems as $row): ?>
+    <li> <!--Items that the request is for.--> 
+        <?= h($row->item->category) ?> -
+        <?= h($row->item->item_type) ?> -
+        <?= h($row->item->status) ?>
+    </li>
+<?php endforeach; ?>
+</ul>
+
+<?= $this->Form->create($request) ?>
+
+<?= $this->Form->control('client_household_suburb', [
+    'label' => 'Client household suburb',
+]) ?>
+
+<?= $this->Form->control('priority', [
+    'type' => 'select',
+    'options' => ['Low' => 'Low', 'Normal' => 'Normal', 'High' => 'High'],
+    'empty' => 'Select priority',
+]) ?>
+
+<?= $this->Form->control('relevant_circumstances', [
+    'type' => 'textarea',
+    'label' => 'Relevant circumstances',
+]) ?>
+
+<?= $this->Form->control('transport_constraints', [
+    'type' => 'textarea',
+    'label' => 'Transport constraints',
+]) ?>
+
+<?= $this->Form->button('Submit request', [
+    'name' => 'action',
+    'value' => 'submit',
+    'class' => 'button',
+]) ?>
+
+<?= $this->Form->end() ?>

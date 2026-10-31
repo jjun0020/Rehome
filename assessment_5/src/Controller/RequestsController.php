@@ -38,83 +38,168 @@ class RequestsController extends AppController
     }
 
     /**
+     * Return current caseworker user identity.
+     */
+    protected function currentCaseworker(): \App\Model\Entity\User
+    {
+        $identity = $this->Authentication->getIdentity();
+        // Check user has logged in first b4 continuing.
+        if (!$identity) {
+            throw new \Cake\Http\Exception\ForbiddenException(__('Please log in.'));
+        }
+        $user = $identity->getOriginalData();
+        // Check user role is caseworker and has active account.
+        if ($user->role !== 'Caseworker' || $user->account_status !== 'Active'){
+            throw new \Cake\Http\Exception\ForbiddenException(__('Caseworker access only.'));
+        }
+        // If user has no partner_agency, reload it with the association.
+        return $this->fetchTable('Users')->get(
+            $user->user_id,
+            contain: ['PartnerAgency']
+        );
+    }
+
+    /**
      * Add method
      *
      * @return \Cake\Http\Response|null|void Redirects on successful add, renders view otherwise.
      */
     public function add()
     {
-        $identity = $this->Authentication->getIdentity();
-        $caseworker = $identity->getOriginalData();
+        $caseworker = $this->currentCaseworker();
+        $agency = $caseworker->partner_agency;
 
-        $cart = $this->request->getSession()->read('Cart') ?? [];
-
-        if ($this->request->is('post')) {
-            if (empty($cart)) {
-                $this->Flash->error(__('Your cart is empty.'));
-                return $this->redirect(['action' => 'add']);
-            }
-
-            // Refetch every cart item and check eligibility now.
-            $items = $this->Requests->RequestItems->Items->find()
-                ->where(['Items.item_id IN' => array_values($cart)])
-                ->all()
-                ->indexBy('item_id')
-                ->toArray();
-
-            $problems = [];
-            foreach ($cart as $itemId) {
-                if (!isset($items[$itemId])) {
-                    $problems[] = __('Item #{0} no longer exists.', $itemId);
-                } elseif ($items[$itemId]->review_status !== 'Available') {
-                    $problems[] = __('"{0}" is now {1} and cannot be requested.',
-                        $items[$itemId]->item_type,
-                        $items[$itemId]->status);
-                }
-            }
-
-            if ($problems) {
-                foreach ($problems as $p) {
-                    $this->Flash->error($p);
-                }
-                // Keep the cart so the caseworker can remove the bad lines.
-                return $this->redirect(['action' => 'add']);
-            }
-
-            $request = $this->Requests->newEmptyEntity();
-
-            // Caseworker and agency come from the session not the form.
-            $data = $this->request->getData();
-            unset($data['caseworker_id'], $data['partner_agency_id']);
-
-            $data['caseworker_id'] = $caseworker->user_id;
-            $data['partner_agency_id'] = $caseworker->partner_agency_id;
-            $data['status'] = 'Submitted';
-            $data['submitted_at'] = \Cake\I18n\DateTime::now();
-
-            $request = $this->Requests->patchEntity($request, $data, [
-                'associated' => ['RequestItems'],
-            ]);
-
-            // Build request lines from the verified items.
-            $request->request_items = [];
-            foreach ($cart as $itemId) {
-                $request->request_items[] = $this->Requests->RequestItems->newEntity([
-                    'item_id' => $itemId,
-                    'status' => 'Requested',
-                ]);
-            }
-
-            if ($this->Requests->save($request, ['associated' => ['RequestItems']])) {
-                $this->request->getSession()->delete('Cart');
-                $this->Flash->success(__('Request {0} submitted.', $request->reference));
-                return $this->redirect(['action' => 'view', $request->request_id]);
-            }
-
-            $this->Flash->error(__('The request could not be saved. Please check the highlighted fields.'));
+        if (!$agency) {
+            $this->Flash->error(__('Your account is not linked to a partner agency.'));
+            return $this->redirect(['controller' => 'Users', 'action' => 'caseworkerDashboard']);
         }
 
-        $this->set(compact('cart'));
+        $cartItems = $this->fetchTable('CartItems')->find()
+            ->where(['CartItems.user_id' => $caseworker->user_id])
+            ->contain(['Items'])
+            ->all()
+            ->toArray();
+
+        $request = $this->Requests->newEmptyEntity();
+
+        if ($this->request->is('post')) {
+            $action = $this->request->getData('action') === 'submit' ? 'submit' : 'save_draft';
+            $data = $this->request->getData();
+            if (isset($data['status']) && !array_key_exists($data['status'], self::STATUSES)) {
+                throw new \Cake\Http\Exception\BadRequestException(__('Invalid request status.'));
+            }
+            unset(
+                $data['caseworker_id'],
+                $data['partner_agency_id'],
+                $data['status'],
+                $data['action']
+            );
+            $request = $this->Requests->patchEntity($request, $data, [
+                'fields' => [
+                    'client_household_suburb',
+                    'priority',
+                    'relevant_circumstances',
+                    'transport_constraints',
+                ],
+            ]);
+            $request->caseworker_id = $caseworker->user_id;
+            $request->partner_agency_id = $agency->partner_agency_id;
+
+            // A draft needs no cart and no eligibility check.
+            if ($action === 'save_draft') {
+                $request->status = 'Draft';
+
+                if ($this->Requests->save($request)) {
+                    $this->Flash->success(__('Draft saved.'));
+                    return $this->redirect(['action' => 'edit', $request->request_id]);
+                }
+
+                $this->Flash->error(__('The draft could not be saved.'));
+            } else {
+                // Submit request
+                if (empty($cartItems)) {
+                    $this->Flash->error(__('Your cart is empty.'));
+                    return $this->redirect(['controller' => 'CartItems', 'action' => 'view']);
+                }
+
+                $problems = [];
+                $validItems = [];
+
+                foreach ($cartItems as $row) {
+                    $item = $row->item;
+
+                    if (!$item) {
+                        $problems[] = __('Item #{0} no longer exists.', $row->item_id);
+                        continue;
+                    }
+                    if ($item->status !== 'Available') {
+                        $problems[] = __('"{0}" is no longer available (status: {1}).',
+                            $item->item_name, $item->status);
+                        continue;
+                    }
+                    if (!in_array($item->category, ['Furniture', 'Appliance'], true)) {
+                        $problems[] = __('"{0}" is not in an eligible category.', $item->item_name);
+                        continue;
+                    }
+
+                    $validItems[] = $item;
+                }
+
+                if ($problems) {
+                    foreach ($problems as $problem) {
+                        $this->Flash->error($problem);
+                    }
+                    return $this->redirect(['controller' => 'CartItems', 'action' => 'view']);
+                }
+
+                if ($request->getErrors()) {
+                    $this->set(compact('request', 'caseworker', 'agency', 'cartItems'));
+                    return;
+                }
+
+                $request->status = 'Submitted';
+                $request->submitted_at = new \Cake\I18n\FrozenTime();
+
+                $saved = $this->Requests->getConnection()->transactional(function () use (
+                    $request, $validItems, $caseworker
+                ) {
+                    if (!$this->Requests->save($request)) {
+                        $this->Flash->error(__('Save failed: {0}',
+                            json_encode($request->getErrors()) ?: 'no validation errors, likely a database constraint'));
+                        return false;
+                    }
+
+                    $requestItems = $this->fetchTable('RequestItems');
+                    foreach ($validItems as $item) {
+                        $line = $requestItems->newEmptyEntity();
+                        $line->request_id = $request->request_id;
+                        $line->item_id = $item->item_id;
+                        $line->status = 'Requested';
+                        if (!$requestItems->save($line)) {
+                            return false;
+                        }
+                    }
+
+                    $this->fetchTable('CartItems')->deleteAll([
+                        'user_id' => $caseworker->user_id,
+                    ]);
+
+                    return true;
+                });
+
+                if ($saved) {
+                    $this->Flash->success(__('Request submitted.'));
+                    return $this->redirect([
+                        'controller' => 'Users',
+                        'action' => 'caseworkerDashboard',
+                    ]);
+                }
+
+                $this->Flash->error(__('The request could not be saved. Please try again.'));
+            }
+        }
+
+        $this->set(compact('request', 'caseworker', 'agency', 'cartItems'));
     }
 
     /**
@@ -124,21 +209,19 @@ class RequestsController extends AppController
      * @return \Cake\Http\Response|null|void Redirects on successful edit, renders view otherwise.
      * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
      */
-    public function edit($id = null)
+    public function edit(int $id)
     {
-        $request = $this->Requests->get($id, contain: []);
-        if ($this->request->is(['patch', 'post', 'put'])) {
-            $request = $this->Requests->patchEntity($request, $this->request->getData());
-            if ($this->Requests->save($request)) {
-                $this->Flash->success(__('The request has been saved.'));
+        $caseworker = $this->currentCaseworker();
 
-                return $this->redirect(['action' => 'index']);
-            }
-            $this->Flash->error(__('The request could not be saved. Please, try again.'));
+        $request = $this->Requests->get($id, contain: ['RequestItems']);
+
+        if ($request->caseworker_id !== $caseworker->user_id) {
+            throw new ForbiddenException(__('You can only edit your own requests.'));
         }
-        $caseworkers = $this->Requests->Caseworkers->find('list', limit: 200)->all();
-        $partnerAgencies = $this->Requests->PartnerAgencies->find('list', limit: 200)->all();
-        $this->set(compact('request', 'caseworkers', 'partnerAgencies'));
+
+        if (!in_array($request->status, ['Draft'], true)) {
+            throw new ForbiddenException(__('Only drafts can be edited.'));
+        }
     }
 
     /**

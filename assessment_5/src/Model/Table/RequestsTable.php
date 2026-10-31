@@ -30,6 +30,17 @@ use Cake\Validation\Validator;
  */
 class RequestsTable extends Table
 {
+    // All request statuses, used for staff view.
+    public const STATUSES = [
+        'Draft' => 'Draft',
+        'Submitted' => 'Submitted',
+        'Partially allocated' => 'Partially allocated',
+        'Ready for pickup' => 'Ready for pickup',
+        'Fulfilled' => 'Fulfilled',
+        'Cancelled' => 'Cancelled',
+        'Closed' => 'Closed',
+    ];
+
     /**
      * Initialize method
      *
@@ -75,15 +86,16 @@ class RequestsTable extends Table
             ->scalar('client_household_suburb')
             ->maxLength('client_household_suburb', 128)
             ->requirePresence('client_household_suburb', 'create')
-            ->notEmptyString('client_household_suburb');
+            ->notEmptyString('client_household_suburb', 'Please enter the client household suburb.');
 
         $validator
             ->scalar('priority')
-            ->notEmptyString('priority');
+            ->inList('priority', ['Low', 'Normal', 'High'], 'Priority must be Low, Normal or High.')
+            ->requirePresence('priority', 'create')
+            ->notEmptyString('priority', 'Please select a priority.');
 
         $validator
-            ->scalar('status')
-            ->notEmptyString('status');
+            ->inList('status', array_keys(self::STATUSES), 'Invalid request status.');
 
         $validator
             ->scalar('staff_decision_notes')
