@@ -238,3 +238,14 @@ VALUES
     (3, 6, 1, '2026-10-21 14:00:00',
      'Expired', '2026-10-24 14:00:00', NULL,
      'Not collected within 72 hours. Item returned to Available.');
+
+CREATE TABLE `Cart_items`(
+    `cart_item_id` INT(11) PRIMARY KEY NOT NULL AUTO_INCREMENT,
+    `user_id` INT(11) NOT NULL,
+    `item_id` INT(11) NOT NULL,
+    UNIQUE KEY uq_user_item (user_id, item_id),
+    CONSTRAINT fk_cart_user FOREIGN KEY (user_id) REFERENCES users (user_id) ON DELETE CASCADE,
+    CONSTRAINT fk_cart_item FOREIGN KEY (item_id) REFERENCES items (item_id) ON DELETE CASCADE
+);
+
+

@@ -293,10 +293,15 @@ class UsersController extends AppController
             ->toArray();
 
         $items = $this->paginate($query, ['limit' => 12]);
-        $cart  = $this->request->getSession()->read('Cart') ?? [];
+        $cartItemIds = $this->fetchTable('CartItems')->find()
+            ->where(['CartItems.user_id' => $caseworker->user_id])
+            ->all()
+            ->extract('item_id')
+            ->toArray();
+        $cartCount = count($cartItemIds);
 
         $this->set(compact(
-            'items', 'caseworker', 'agency', 'cart',
+            'items', 'caseworker', 'agency', 'cartCount', 'cartItemIds',
             'category', 'item_type', 'typeOptions', 'condition', 'conditionOptions'
         ));
         $this->viewBuilder()->setTemplate('caseworker_dashboard');

@@ -3,8 +3,8 @@
     <p class="muted">
         <?= h($caseworker->first_name . ' ' . $caseworker->last_name) ?>
         <br><?= h($agency->agency_name) ?>
-        <br><?= count($cart) ?> item(s) in cart
-        <?= $this->Html->link('View cart', ['controller' => 'Cart', 'action' => 'view']) ?>
+        <br><?= $cartCount ?> item(s) in cart
+        <?= $this->Html->link('View cart', ['controller' => 'CartItems', 'action' => 'view']) ?>
     </p>
 
     <?= // Filter
@@ -29,7 +29,9 @@
         <p>No available items match your filters right now.</p>
     <?php else: ?>
         <div class="item-grid">
+        <?php $cartItemIds = $cartItemIds ?? []; ?>
         <?php foreach ($items as $item): ?>
+            <?php $inCart = in_array($item->item_id, $cartItemIds); ?>
             <article class="item-card">
                 <h2><?= h($item->item_name) ?></h2>
                 <p class="badge"><?= h($item->category) ?> - <?= h($item->item_type) ?></p>
@@ -53,15 +55,13 @@
                     <dd><?= h($item->status) ?></dd>
                 </dl>
 
-                <?= $this->Form->create(null, [
-                    'url' => ['controller' => 'Cart', 'action' => 'add', $item->item_id],
-                    'class' => 'add-to-cart',
-                ]) ?>
-                    <?= $this->Form->button(
-                        isset($cart[$item->item_id]) ? 'In cart' : 'Add to cart',
-                        ['disabled' => isset($cart[$item->item_id])]
-                    ) ?>
-                <?= $this->Form->end() ?>
+                <?php if ($inCart): ?>
+                    <span class="button disabled" aria-disabled="true">Already in cart</span>
+                <?php else: ?>
+                    <?= $this->Form->postLink('Add to cart',
+                        ['controller' => 'CartItems', 'action' => 'add', $item->item_id],
+                        ['class' => 'button']) ?>
+                <?php endif; ?>
             </article>
         <?php endforeach; ?>
         </div>
