@@ -122,34 +122,70 @@ class UsersController extends AppController
     public function login()
     {
         $this->request->allowMethod(['get', 'post']);
+
+        $errors = [];
+        $email = '';
+
+        if ($this->request->is('post')) {
+            $rawEmail = $this->request->getData('email');
+            $password = $this->request->getData('password');
+
+            $email = is_string($rawEmail) ? $rawEmail : '';
+
+            if (trim($email) === '') {
+                $errors['email'] = 'This field cannot be empty.';
+            } elseif (
+                filter_var($email, FILTER_VALIDATE_EMAIL) === false
+            ) {
+                $errors['email'] = 'Enter a valid email address.';
+            }
+
+            // Do not trim passwords.
+            if (!is_string($password) || $password === '') {
+                $errors['password'] = 'This field cannot be empty.';
+            }
+        }
+
+        // Make these available even when account checks reject login.
+        $this->set(compact('errors', 'email'));
+
+        if ($errors) {
+            return;
+        }
+
         $result = $this->Authentication->getResult();
 
-        if ($result->isValid()) {
+        if ($result !== null && $result->isValid()) {
             $identity = $this->Authentication->getIdentity();
             $user = $identity->getOriginalData();
 
-            // Reload with the agency attached the resolver may not apply findAuth.
-            $user = $this->Users->get($user->user_id, contain: ['PartnerAgency']);
+            $user = $this->Users->get(
+                $user->user_id,
+                contain: ['PartnerAgency']
+            );
 
-            // Check user account status is Active.
             if ($user->account_status !== 'Active') {
                 return $this->rejectLogin();
             }
 
-            // If user role is caseworker, check that partner agency is Active.
             if ($user->role === 'Caseworker') {
                 $agency = $user->partner_agency;
+
                 if (!$agency || $agency->status !== 'Active') {
                     return $this->rejectLogin();
                 }
             }
 
-            // Redirect user to dashboard accourding to role.
             $default = $user->role === 'Staff'
                 ? ['controller' => 'Users', 'action' => 'staffDashboard']
                 : ['controller' => 'Users', 'action' => 'caseworkerDashboard'];
 
             return $this->redirect($default);
+        }
+
+        // Show this only after an unsuccessful submission.
+        if ($this->request->is('post')) {
+            $this->Flash->error(__('Invalid email or password.'));
         }
     }
 
