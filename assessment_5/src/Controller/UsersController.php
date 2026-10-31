@@ -1,0 +1,201 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Controller;
+
+/**
+ * Users Controller
+ *
+ * @property \App\Model\Table\UsersTable $Users
+ */
+class UsersController extends AppController
+{
+    /**
+     * Index method
+     *
+     * @return \Cake\Http\Response|null|void Renders view
+     */
+    public function index()
+    {
+        $query = $this->Users->find()
+            ->contain(['PartnerAgencies']);
+        $users = $this->paginate($query);
+
+        $this->set(compact('users'));
+    }
+
+    /**
+     * View method
+     *
+     * @param string|null $id User id.
+     * @return \Cake\Http\Response|null|void Renders view
+     * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
+     */
+    public function view($id = null)
+    {
+        $user = $this->Users->get($id, contain: ['PartnerAgencies']);
+        $this->set(compact('user'));
+    }
+
+    /**
+     * Add method
+     *
+     * @return \Cake\Http\Response|null|void Redirects on successful add, renders view otherwise.
+     */
+    public function add()
+    {
+        $user = $this->Users->newEmptyEntity();
+        if ($this->request->is('post')) {
+            $user = $this->Users->patchEntity($user, $this->request->getData());
+            if ($this->Users->save($user)) {
+                $this->Flash->success(__('The user has been saved.'));
+
+                return $this->redirect(['action' => 'index']);
+            }
+            $this->Flash->error(__('The user could not be saved. Please, try again.'));
+        }
+        $partnerAgencies = $this->Users->PartnerAgencies->find('list', limit: 200)->all();
+        $this->set(compact('user', 'partnerAgencies'));
+    }
+
+    /**
+     * Edit method
+     *
+     * @param string|null $id User id.
+     * @return \Cake\Http\Response|null|void Redirects on successful edit, renders view otherwise.
+     * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
+     */
+    public function edit($id = null)
+    {
+        $user = $this->Users->get($id);
+        if ($this->request->is(['patch', 'post', 'put'])) {
+            $data = $this->request->getData();
+            if (empty($data['password'])){
+                unset($data['password']);
+            }
+            $user = $this->Users->patchEntity($user, $data);
+            if ($this->Users->save($user)) {
+                $this->Flash->success(__('The user has been saved.'));
+
+                return $this->redirect(['action' => 'index']);
+            }
+            $this->Flash->error(__('The user could not be saved. Please, try again.'));
+        }
+        $partnerAgencies = $this->Users->PartnerAgencies->find('list', limit: 200)->all();
+        $this->set(compact('user', 'partnerAgencies'));
+    }
+
+    /**
+     * Delete method
+     *
+     * @param string|null $id User id.
+     * @return \Cake\Http\Response|null Redirects to index.
+     * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
+     */
+    public function delete($id = null)
+    {
+        $this->request->allowMethod(['post', 'delete']);
+        $user = $this->Users->get($id);
+        if ($this->Users->delete($user)) {
+            $this->Flash->success(__('The user has been deleted.'));
+        } else {
+            $this->Flash->error(__('The user could not be deleted. Please, try again.'));
+        }
+
+        return $this->redirect(['action' => 'index']);
+    }
+
+    /**
+     * Exempts login page from authentication check.
+     */
+    public function beforeFilter(\Cake\Event\EventInterface $event)
+    {
+        parent::beforeFilter($event);
+        $this->Authentication->allowUnauthenticated(['login']);
+    }
+
+    /**
+     * Display login form and process it.
+     * Validate that user's account is active.
+     * If caseworker, validate that agency is active.
+     */
+    public function login()
+    {
+        $this->request->allowMethod(['get', 'post']);
+        $result = $this->Authentication->getResult();
+
+        if ($result->isValid()) {
+            $identity = $this->Authentication->getIdentity();
+            $user = $identity->getOriginalData();
+
+            // Reload with the agency attached the resolver may not apply findAuth.
+            $user = $this->Users->get($user->user_id, contain: ['PartnerAgency']);
+
+            // Check user account status is Active.
+            if ($user->account_status !== 'Active') {
+                return $this->rejectLogin();
+            }
+
+            // If user role is caseworker, check that partner agency is Active.
+            if ($user->role === 'Caseworker') {
+                $agency = $user->partner_agency;
+                if (!$agency || $agency->status !== 'Active') {
+                    return $this->rejectLogin();
+                }
+            }
+
+            // Redirect user to dashboard accourding to role.
+            $default = $user->role === 'Staff'
+                ? ['controller' => 'Users', 'action' => 'staffDashboard']
+                : ['controller' => 'Users', 'action' => 'caseworkerDashboard'];
+
+            return $this->redirect($default);
+        }
+    }
+
+    /**
+     * Reject user's login attempt.
+     * Display user friendly error message.
+     */
+    private function rejectLogin()
+    {
+        $this->Authentication->logout();
+        $this->Flash->error(__('Invalid email or password.'));
+        return null;
+    }
+
+    /**
+     * Staff Dashboard
+     */
+    public function staffDashboard()
+    {
+        // Ensure that only staff role users can see this page.
+        $identity = $this->request->getAttribute('identity');
+        if ($identity->role !== 'Staff') {
+            throw new \Cake\Http\Exception\ForbiddenException();
+        }
+    }
+
+    /**
+     * Caseworker Dashboard
+     */
+    public function caseworkerDashboard()
+    {
+        // Ensure that only caseworker role users can see this page.
+        $identity = $this->request->getAttribute('identity');
+        if ($identity->role !== 'Caseworker') {
+            throw new \Cake\Http\Exception\ForbiddenException();
+        }
+    }
+
+    /**
+     * End session.
+     * Log user out and return them to login page.
+     */
+    public function logout()
+    {
+        $this->Authentication->logout();
+        return $this->redirect(['action' => 'login']);
+    }
+
+}
