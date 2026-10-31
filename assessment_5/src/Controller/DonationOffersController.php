@@ -80,6 +80,18 @@ class DonationOffersController extends AppController
             // Validate the entire offer and all items before saving.
             $errors = $offers->validateDonationOffer($values);
 
+            // Return validation errors without replacing the form.
+            // The browser keeps the selected photos in their file inputs.
+            if ($errors && $this->request->is('ajax')) {
+                return $this->response
+                    ->withStatus(422)
+                    ->withType('application/json')
+                    ->withStringBody(json_encode(
+                        ['errors' => $errors],
+                        JSON_THROW_ON_ERROR
+                    ));
+            }
+
             if (!$errors) {
                 $createdPaths = [];
 
@@ -232,22 +244,38 @@ class DonationOffersController extends AppController
                     );
 
                     $errors['_form']['save'] =
-                        'We could not save your offer. '
-                        . 'Please try again and reselect all photos.';
+                        'We could not save your offer. Please try again.';
+
+                    if ($this->request->is('ajax')) {
+                        return $this->response
+                            ->withStatus(422)
+                            ->withType('application/json')
+                            ->withStringBody(json_encode(
+                                ['errors' => $errors],
+                                JSON_THROW_ON_ERROR
+                            ));
+                    }
                 }
 
                 if (!$errors) {
-                    $this->Flash->success(
-                        'Your offer has been submitted. '
+                    $message = 'Your offer has been submitted. '
                         . 'Each item will be reviewed separately. '
-                        . 'Submission does not guarantee '
-                        . 'acceptance or collection.'
-                    );
+                        . 'Submission does not guarantee acceptance or collection.';
+
+                    if ($this->request->is('ajax')) {
+                        return $this->response
+                            ->withType('application/json')
+                            ->withStringBody(json_encode([
+                                'success' => true,
+                                'message' => $message,
+                            ], JSON_THROW_ON_ERROR));
+                    }
+
+                    $this->Flash->success($message);
 
                     return $this->redirect(['action' => 'add']);
                 }
             }
-
             $this->setResponse(
                 $this->getResponse()->withStatus(422)
             );

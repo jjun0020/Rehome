@@ -103,7 +103,7 @@ $itemCard = function (int|string $index) use ($field): void {
         <?php if ($errors): ?>
             <div class="error-summary" role="alert" tabindex="-1" id="error-summary">
                 <strong>Please check your offer.</strong>
-                <p>Correct the errors below and reselect a photo for every item. Nothing has been submitted.</p>
+                <p>Correct the errors below. Nothing has been submitted.</p>
                 <?php foreach (['_form', 'items'] as $key): ?>
                     <?php foreach (($errors[$key] ?? []) as $message): ?>
                         <?php if (is_string($message)): ?><p><?= h($message) ?></p><?php endif; ?>
@@ -111,13 +111,27 @@ $itemCard = function (int|string $index) use ($field): void {
                 <?php endforeach; ?>
             </div>
         <?php endif; ?>
-        <?= $this->Form->create(null, ['type' => 'file', 'url' => ['action' => 'add'], 'id' => 'donation-form']) ?>
+        <?= $this->Form->create(null, [
+            'type' => 'file',
+            'url' => ['action' => 'add'],
+            'id' => 'donation-form',
+            'novalidate' => true,
+        ]) ?>
         <?php $this->Form->unlockField('items'); ?>
         <section class="form-section" aria-labelledby="contact-heading">
             <div class="section-heading"><span>01</span><div><h3 id="contact-heading">Contact details</h3><p>We’ll use these details to discuss your offer.</p></div></div>
             <div class="field-grid">
                 <?php $field('donor_name', 'Donor name', ['required' => true, 'maxlength' => 128, 'autocomplete' => 'name', 'placeholder' => 'Full name']); ?>
-                <?php $field('phone_number', 'Phone number', ['type' => 'tel', 'required' => true, 'maxlength' => 15, 'autocomplete' => 'tel', 'placeholder' => 'e.g. 0400123456']); ?>
+                <?php
+                $field('phone_number', 'Phone number', [
+                    'type' => 'tel',
+                    'required' => true,
+                    'maxlength' => 10,
+                    'inputmode' => 'numeric',
+                    'autocomplete' => 'tel',
+                    'placeholder' => 'e.g. 0400123456',
+                ]);
+                ?>
             </div>
         </section>
         <section class="form-section" aria-labelledby="items-heading">

@@ -62,7 +62,7 @@ class DonationOffersTable extends Table
 
         $requiredFields = [
             'donor_name' => 128,
-            'phone_number' => 15,
+            'phone_number' => 10,
             'pick_up_suburb' => 128,
             'availability' => 5000,
         ];
@@ -70,27 +70,28 @@ class DonationOffersTable extends Table
         foreach ($requiredFields as $field => $length) {
             $validator
                 ->scalar($field)
-                ->requirePresence($field)
-                ->notEmptyString($field, 'Please complete this field.')
+                ->requirePresence($field, true, 'This field cannot be empty.')
+                ->notEmptyString($field, 'This field cannot be empty.')
                 ->maxLength($field, $length);
         }
 
+        $validator->add('donor_name', 'validName', [
+            'rule' => function ($value): bool {
+                return is_string($value)
+                    && preg_match(
+                        "/^\p{L}[\p{L}\p{M}]*(?:[ '’\-][\p{L}\p{M}]+)*$/u",
+                        $value
+                    ) === 1;
+            },
+            'message' => 'Enter a valid name using letters.',
+        ]);
+
         $validator->add('phone_number', 'phone', [
             'rule' => function ($value): bool {
-                if (!is_string($value)) {
-                    return false;
-                }
-
-                $validCharacters =
-                    preg_match('/^\+?[0-9 ()-]+$/D', $value) === 1;
-
-                $digits = preg_replace('/\D/', '', $value);
-
-                return $validCharacters && strlen($digits) >= 8;
+                return is_string($value)
+                    && preg_match('/^0[0-9]{9}$/D', $value) === 1;
             },
-            'message' =>
-                'Enter a phone number with at least 8 digits '
-                . '(maximum 15 characters).',
+            'message' => 'Enter a 10-digit Australian phone number starting with 0.',
         ]);
 
         $validator
@@ -175,8 +176,8 @@ class DonationOffersTable extends Table
 
             $itemValidator
                 ->scalar('category')
-                ->requirePresence('category')
-                ->notEmptyString('category')
+                ->requirePresence('category', true, 'This field cannot be empty.')
+                ->notEmptyString('category', 'This field cannot be empty.')
                 ->inList('category', [
                     'Furniture',
                     'Appliance',
@@ -184,8 +185,8 @@ class DonationOffersTable extends Table
 
             $itemValidator
                 ->scalar('condition')
-                ->requirePresence('condition')
-                ->notEmptyString('condition')
+                ->requirePresence('condition', true, 'This field cannot be empty.')
+                ->notEmptyString('condition', 'This field cannot be empty.')
                 ->inList('condition', [
                     'New',
                     'Good',
