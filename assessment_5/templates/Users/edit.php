@@ -26,7 +26,12 @@
                     echo $this->Form->control('first_name');
                     echo $this->Form->control('last_name');
                     echo $this->Form->control('email');
-                    echo $this->Form->control('password');
+                    echo $this->Form->control('password', [
+                        'type' => 'password',
+                        'value' => '',
+                        'required' => false,
+                        'label' => __('New password (leave blank to keep current)'),
+                    ]);
                     echo $this->Form->control('role');
                     echo $this->Form->control('account_status');
                     echo $this->Form->control('partner_agency_id', ['options' => $partnerAgencies, 'empty' => true]);

@@ -67,9 +67,13 @@ class UsersController extends AppController
      */
     public function edit($id = null)
     {
-        $user = $this->Users->get($id, contain: []);
+        $user = $this->Users->get($id);
         if ($this->request->is(['patch', 'post', 'put'])) {
-            $user = $this->Users->patchEntity($user, $this->request->getData());
+            $data = $this->request->getData();
+            if (empty($data['password'])){
+                unset($data['password']);
+            }
+            $user = $this->Users->patchEntity($user, $data);
             if ($this->Users->save($user)) {
                 $this->Flash->success(__('The user has been saved.'));
 
@@ -100,4 +104,98 @@ class UsersController extends AppController
 
         return $this->redirect(['action' => 'index']);
     }
+
+    /**
+     * Exempts login page from authentication check.
+     */
+    public function beforeFilter(\Cake\Event\EventInterface $event)
+    {
+        parent::beforeFilter($event);
+        $this->Authentication->allowUnauthenticated(['login']);
+    }
+
+    /**
+     * Display login form and process it.
+     * Validate that user's account is active.
+     * If caseworker, validate that agency is active.
+     */
+    public function login()
+    {
+        $this->request->allowMethod(['get', 'post']);
+        $result = $this->Authentication->getResult();
+
+        if ($result->isValid()) {
+            $identity = $this->Authentication->getIdentity();
+            $user = $identity->getOriginalData();
+
+            // Reload with the agency attached the resolver may not apply findAuth.
+            $user = $this->Users->get($user->user_id, contain: ['PartnerAgency']);
+
+            // Check user account status is Active.
+            if ($user->account_status !== 'Active') {
+                return $this->rejectLogin();
+            }
+
+            // If user role is caseworker, check that partner agency is Active.
+            if ($user->role === 'Caseworker') {
+                $agency = $user->partner_agency;
+                if (!$agency || $agency->status !== 'Active') {
+                    return $this->rejectLogin();
+                }
+            }
+
+            // Redirect user to dashboard accourding to role.
+            $default = $user->role === 'Staff'
+                ? ['controller' => 'Users', 'action' => 'staffDashboard']
+                : ['controller' => 'Users', 'action' => 'caseworkerDashboard'];
+
+            return $this->redirect($default);
+        }
+    }
+
+    /**
+     * Reject user's login attempt.
+     * Display user friendly error message.
+     */
+    private function rejectLogin()
+    {
+        $this->Authentication->logout();
+        $this->Flash->error(__('Invalid email or password.'));
+        return null;
+    }
+
+    /**
+     * Staff Dashboard
+     */
+    public function staffDashboard()
+    {
+        // Ensure that only staff role users can see this page.
+        $identity = $this->request->getAttribute('identity');
+        if ($identity->role !== 'Staff') {
+            throw new \Cake\Http\Exception\ForbiddenException();
+        }
+    }
+
+    /**
+     * Caseworker Dashboard
+     */
+    public function caseworkerDashboard()
+    {
+        // Ensure that only caseworker role users can see this page.
+        $identity = $this->request->getAttribute('identity');
+        if ($identity->role !== 'Caseworker') {
+            throw new \Cake\Http\Exception\ForbiddenException();
+        }
+    }
+
+    /**
+     * End session.
+     * Log user out and return them to login page.
+     */
+    public function logout()
+    {
+        $this->Authentication->logout();
+        return $this->redirect(['action' => 'login']);
+    }
+
 }

@@ -11,7 +11,7 @@ use Cake\Validation\Validator;
 /**
  * Users Model
  *
- * @property \App\Model\Table\PartnerAgenciesTable&\Cake\ORM\Association\BelongsTo $PartnerAgencies
+ * @property \App\Model\Table\PartnerAgenciesTable&\Cake\ORM\Association\BelongsTo $PartnerAgency
  *
  * @method \App\Model\Entity\User newEmptyEntity()
  * @method \App\Model\Entity\User newEntity(array $data, array $options = [])
@@ -43,8 +43,11 @@ class UsersTable extends Table
         $this->setDisplayField('first_name');
         $this->setPrimaryKey('user_id');
 
-        $this->belongsTo('PartnerAgencies', [
+        $this->belongsTo('PartnerAgency', [
+            'className' => 'PartnerAgencies',
             'foreignKey' => 'partner_agency_id',
+            'bindingKey' => 'partner_agency_id',
+            'joinType' => 'LEFT',
         ]);
     }
 
@@ -118,5 +121,18 @@ class UsersTable extends Table
         $rules->add($rules->existsIn(['partner_agency_id'], 'PartnerAgencies'), ['errorField' => 'partner_agency_id']);
 
         return $rules;
+    }
+
+    public function findAuth(\Cake\ORM\Query\SelectQuery $query, array $options): \Cake\ORM\Query\SelectQuery
+    {
+        return $query
+            ->contain(['PartnerAgency'])
+            ->where([
+                'Users.account_status' => 'Active',
+                'OR' => [
+                    'Users.partner_agency_id IS' => null,
+                    'PartnerAgency.status' => 'Active',
+                ],
+            ]);
     }
 }

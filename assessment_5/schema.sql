@@ -28,12 +28,12 @@ CREATE TABLE `Users` (
 );
 INSERT INTO `Users`(`user_id`, `first_name`, `last_name`, `email`, `password`,`role`, `account_status`, `partner_agency_id`,`phone_number`, `staff_notes`)
 VALUES
-    (1, 'Emma', 'Wilson', 'emma.wilson@example.com', SHA2('welcome123', 256), 'Staff', 'Active', NULL, NULL, NULL),
-    (2, 'Darren', 'Thomson', 'darren.thomson@example.com', SHA2('welcome123', 256), 'Staff', 'Active', NULL, NULL, NULL),
-    (3, 'Sarah', 'Jenkins', 'sarah.jenkins@example.com', SHA2('welcome123', 256), 'Caseworker', 'Active', 1, '0400000003', 'Approved caseworker.'),
-    (4, 'Mark', 'Wood', 'mark.wood@example.com', SHA2('SecureWord88', 256), 'Caseworker', 'Active', 1, '0400000004', 'Approved caseworker.'),
-    (5, 'Chloe', 'Evans', 'chloe.evans@example.com',  SHA2('CatLover2026', 256), 'Staff', 'Active', NULL, NULL, NULL),
-    (6, 'Paul', 'Walker', 'paul.walker@example.com',  SHA2('CatLover2026', 256), 'Caseworker', 'Inactive', 1, '0400000006', 'Account deactivated.');
+    (1, 'Emma', 'Wilson', 'emma.wilson@example.com', '$2y$10$dzXDB29oBV1CyeYwb.ILAuoRbKy/vI7A31GxP3sI59rgNOF9yVm0e', 'Staff', 'Active', NULL, NULL, NULL),
+    (2, 'Darren', 'Thomson', 'darren.thomson@example.com', '$2y$10$DDaxQrw6IO3DNkHbDW8Tr.9ilNealIr7iO4mLDtDpX5IN5Z1HDf0S', 'Staff', 'Active', NULL, NULL, NULL),
+    (3, 'Sarah', 'Jenkins', 'sarah.jenkins@example.com', '$2y$10$ag2KQz6FXiPSxyhanNZfROh1Zo4LoL6wlfrZqH06APfXp/VZw5X9e', 'Caseworker', 'Active', 1, '0400000003', 'Approved caseworker.'),
+    (4, 'Mark', 'Wood', 'mark.wood@example.com', '$2y$10$5em1DChHw1wR9J78P.VYruuO6jt7gWLqCrLz3Lpzed1LawL8Lj1bC', 'Caseworker', 'Active', 1, '0400000004', 'Approved caseworker.'),
+    (5, 'Chloe', 'Evans', 'chloe.evans@example.com', '$2y$10$X/BMFJC5pladIOuu.CP1I..P3Hgs.twzNyhOAMvB92UWt2fNEPOMm', 'Staff', 'Active', NULL, NULL, NULL),
+    (6, 'Paul', 'Walker', 'paul.walker@example.com', '$2y$10$Tpu9luqqkhfg96hZedy9YOqd1/CGmiXiqiS3TGOJfv0CIq79zk5Ja', 'Caseworker', 'Inactive', 1, '0400000006', 'Account deactivated.');
 
 CREATE TABLE `Donation_offers` (
     `donation_offer_id` int(11) PRIMARY KEY NOT NULL AUTO_INCREMENT,
