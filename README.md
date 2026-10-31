@@ -19,7 +19,11 @@ assessment_5/schema.sql
 
 ## the group's Work Breakdown Agreement
 Jinda - 01 Data and relationships
+Miko - 02 CakePHP customization
+Miko - 03 Authentication
 Jinda - 04 Public Donation Submission
+Miko - 09 Detail Page
+Miko - 10 Dashboard 
 Jinda - 14 Item Image
 
 ## any additional information required by the implementation requirements.
