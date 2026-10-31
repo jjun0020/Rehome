@@ -3,98 +3,306 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
-/**
- * DonationOffers Controller
- *
- * @property \App\Model\Table\DonationOffersTable $DonationOffers
- */
+use App\Model\Table\DonationOffersTable;
+use Cake\Event\EventInterface;
+use Cake\Log\Log;
+
 class DonationOffersController extends AppController
 {
-    /**
-     * Index method
-     *
-     * @return \Cake\Http\Response|null|void Renders view
-     */
-    public function index()
+    public function beforeFilter(EventInterface $event): void
     {
-        $query = $this->DonationOffers->find();
-        $donationOffers = $this->paginate($query);
+        parent::beforeFilter($event);
 
-        $this->set(compact('donationOffers'));
+        // Allow dynamic item fields without disabling CSRF protection.
+        if ($this->components()->has('FormProtection')) {
+            $this->FormProtection->setConfig(
+                'unlockedFields',
+                ['items']
+            );
+        }
+
+        // Donors do not need to log in to submit an offer.
+        if ($this->components()->has('Authentication')) {
+            $this->Authentication->allowUnauthenticated(['add']);
+        }
     }
 
-    /**
-     * View method
-     *
-     * @param string|null $id Donation Offer id.
-     * @return \Cake\Http\Response|null|void Renders view
-     * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
-     */
-    public function view($id = null)
-    {
-        $donationOffer = $this->DonationOffers->get($id, contain: []);
-        $this->set(compact('donationOffer'));
-    }
-
-    /**
-     * Add method
-     *
-     * @return \Cake\Http\Response|null|void Redirects on successful add, renders view otherwise.
-     */
     public function add()
     {
-        $donationOffer = $this->DonationOffers->newEmptyEntity();
+        $this->request->allowMethod(['get', 'post']);
+
+        $this->viewBuilder()->disableAutoLayout();
+
+        /** @var \App\Model\Table\DonationOffersTable $offers */
+        $offers = $this->fetchTable('DonationOffers');
+
+        $values = [
+            'can_deliver' => '0',
+            'items' => [[]],
+        ];
+
+        $errors = [];
+
         if ($this->request->is('post')) {
-            $donationOffer = $this->DonationOffers->patchEntity($donationOffer, $this->request->getData());
-            if ($this->DonationOffers->save($donationOffer)) {
-                $this->Flash->success(__('The donation offer has been saved.'));
+            $raw = (array)$this->request->getData();
 
-                return $this->redirect(['action' => 'index']);
+            // Only accept public offer fields.
+            $values = $this->pick(
+                $raw,
+                DonationOffersTable::OFFER_FIELDS
+            );
+
+            $values['acknowledge'] =
+                $raw['acknowledge'] ?? '0';
+
+            $values['items'] = [];
+
+            $rows = $raw['items'] ?? null;
+
+            if (
+                is_array($rows)
+                && array_is_list($rows)
+                && count($rows) <= DonationOffersTable::MAX_ITEMS
+            ) {
+                foreach ($rows as $row) {
+                    $values['items'][] = is_array($row)
+                        ? $this->pick(
+                            $row,
+                            [
+                                ...DonationOffersTable::ITEM_FIELDS,
+                                'photo',
+                            ]
+                        )
+                        : $row;
+                }
             }
-            $this->Flash->error(__('The donation offer could not be saved. Please, try again.'));
+
+            // Validate the entire offer and all items before saving.
+            $errors = $offers->validateDonationOffer($values);
+
+            // Return validation errors without replacing the form.
+            // The browser keeps the selected photos in their file inputs.
+            if ($errors && $this->request->is('ajax')) {
+                return $this->response
+                    ->withStatus(422)
+                    ->withType('application/json')
+                    ->withStringBody(json_encode(
+                        ['errors' => $errors],
+                        JSON_THROW_ON_ERROR
+                    ));
+            }
+
+            if (!$errors) {
+                $createdPaths = [];
+
+                try {
+                    $items = $this->fetchTable('Items');
+
+                    // Match your supplied database table and primary key.
+                    $items->setTable('Items');
+                    $items->setPrimaryKey('item_id');
+
+                    if (
+                        $offers->getConnection()
+                        !== $items->getConnection()
+                    ) {
+                        throw new \RuntimeException(
+                            'Both tables must use the same connection.'
+                        );
+                    }
+
+                    // Keep donated-item photos outside public webroot.
+                    $directory = ROOT
+                        . DS . 'storage'
+                        . DS . 'donation-images';
+
+                    if (
+                        !is_dir($directory)
+                        && !mkdir($directory, 0700, true)
+                        && !is_dir($directory)
+                    ) {
+                        throw new \RuntimeException(
+                            'Could not create the photo directory.'
+                        );
+                    }
+
+                    $preparedItems = [];
+
+                    foreach ($values['items'] as $row) {
+                        $extension = $offers->photoType(
+                            $row['photo']
+                        );
+
+                        if ($extension === null) {
+                            throw new \RuntimeException(
+                                'Photo validation failed.'
+                            );
+                        }
+
+                        $filename = bin2hex(random_bytes(24))
+                            . '.' . $extension;
+
+                        $absolutePath = $directory
+                            . DS . $filename;
+
+                        $createdPaths[] = $absolutePath;
+
+                        $row['photo']->moveTo($absolutePath);
+
+                        $itemData = $this->pick(
+                            $row,
+                            DonationOffersTable::ITEM_FIELDS
+                        );
+
+                        $itemData['image'] =
+                            'donation-images/' . $filename;
+
+                        $preparedItems[] = $itemData;
+                    }
+
+                    // Either the offer and every item save, or none do.
+                    $offers->getConnection()->transactional(
+                        function () use (
+                            $offers,
+                            $items,
+                            $values,
+                            $preparedItems
+                        ): void {
+                            $offerData = $this->pick(
+                                $values,
+                                DonationOffersTable::OFFER_FIELDS
+                            );
+
+                            // Validation already ran above.
+                            $offer = $offers->newEntity(
+                                $offerData,
+                                [
+                                    'validate' => false,
+                                    'associated' => [],
+                                    'accessibleFields' =>
+                                        array_fill_keys(
+                                            DonationOffersTable::OFFER_FIELDS,
+                                            true
+                                        ),
+                                ]
+                            );
+
+                            $offers->saveOrFail(
+                                $offer,
+                                [
+                                    'atomic' => false,
+                                    'associated' => [],
+                                ]
+                            );
+
+                            foreach ($preparedItems as $itemData) {
+                                $item = $items->newEntity(
+                                    $itemData,
+                                    [
+                                        'validate' => false,
+                                        'associated' => [],
+                                        'accessibleFields' =>
+                                            array_fill_keys(
+                                                [
+                                                    ...DonationOffersTable::ITEM_FIELDS,
+                                                    'image',
+                                                ],
+                                                true
+                                            ),
+                                    ]
+                                );
+
+                                // These values always come from the server.
+                                $item->set(
+                                    'donation_offer_id',
+                                    $offer->get('donation_offer_id')
+                                );
+
+                                $item->set('status', 'Submitted');
+
+                                $items->saveOrFail(
+                                    $item,
+                                    [
+                                        'atomic' => false,
+                                        'associated' => [],
+                                    ]
+                                );
+                            }
+                        }
+                    );
+                } catch (\Throwable $exception) {
+                    // Remove files if the database save failed.
+                    foreach ($createdPaths as $path) {
+                        if (is_file($path)) {
+                            @unlink($path);
+                        }
+                    }
+
+                    Log::error(
+                        'Donation offer save failed: '
+                        . $exception->getMessage()
+                    );
+
+                    $errors['_form']['save'] =
+                        'We could not save your offer. Please try again.';
+
+                    if ($this->request->is('ajax')) {
+                        return $this->response
+                            ->withStatus(422)
+                            ->withType('application/json')
+                            ->withStringBody(json_encode(
+                                ['errors' => $errors],
+                                JSON_THROW_ON_ERROR
+                            ));
+                    }
+                }
+
+                if (!$errors) {
+                    $message = 'Your offer has been submitted. '
+                        . 'Each item will be reviewed separately. '
+                        . 'Submission does not guarantee acceptance or collection.';
+
+                    if ($this->request->is('ajax')) {
+                        return $this->response
+                            ->withType('application/json')
+                            ->withStringBody(json_encode([
+                                'success' => true,
+                                'message' => $message,
+                            ], JSON_THROW_ON_ERROR));
+                    }
+
+                    $this->Flash->success($message);
+
+                    return $this->redirect(['action' => 'add']);
+                }
+            }
+            $this->setResponse(
+                $this->getResponse()->withStatus(422)
+            );
+
+            if (!$values['items']) {
+                $values['items'] = [[]];
+            }
         }
-        $this->set(compact('donationOffer'));
+
+        $this->set(compact('values', 'errors'));
     }
 
     /**
-     * Edit method
-     *
-     * @param string|null $id Donation Offer id.
-     * @return \Cake\Http\Response|null|void Redirects on successful edit, renders view otherwise.
-     * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
+     * Extract allowed fields and trim text values.
      */
-    public function edit($id = null)
+    private function pick(array $data, array $fields): array
     {
-        $donationOffer = $this->DonationOffers->get($id, contain: []);
-        if ($this->request->is(['patch', 'post', 'put'])) {
-            $donationOffer = $this->DonationOffers->patchEntity($donationOffer, $this->request->getData());
-            if ($this->DonationOffers->save($donationOffer)) {
-                $this->Flash->success(__('The donation offer has been saved.'));
+        $result = [];
 
-                return $this->redirect(['action' => 'index']);
+        foreach ($fields as $field) {
+            if (array_key_exists($field, $data)) {
+                $result[$field] = is_string($data[$field])
+                    ? trim($data[$field])
+                    : $data[$field];
             }
-            $this->Flash->error(__('The donation offer could not be saved. Please, try again.'));
-        }
-        $this->set(compact('donationOffer'));
-    }
-
-    /**
-     * Delete method
-     *
-     * @param string|null $id Donation Offer id.
-     * @return \Cake\Http\Response|null Redirects to index.
-     * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
-     */
-    public function delete($id = null)
-    {
-        $this->request->allowMethod(['post', 'delete']);
-        $donationOffer = $this->DonationOffers->get($id);
-        if ($this->DonationOffers->delete($donationOffer)) {
-            $this->Flash->success(__('The donation offer has been deleted.'));
-        } else {
-            $this->Flash->error(__('The donation offer could not be deleted. Please, try again.'));
         }
 
-        return $this->redirect(['action' => 'index']);
+        return $result;
     }
 }
