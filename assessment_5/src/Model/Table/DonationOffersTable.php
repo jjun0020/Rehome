@@ -72,6 +72,7 @@ class DonationOffersTable extends Table
         $this->hasMany('Items', [
             'foreignKey' => 'donation_offer_id',
             'bindingKey' => 'donation_offer_id',
+            'dependent' => false
         ]);
     }
 

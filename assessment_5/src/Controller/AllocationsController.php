@@ -33,8 +33,18 @@ class AllocationsController extends AppController
      */
     public function view($id = null)
     {
-        $allocation = $this->Allocations->get($id, contain: ['RequestItems']);
-        $this->set(compact('allocation'));
+        $query = $this->fetchTable('Allocations')->find()
+            ->contain(['RequestItems' => ['Requests' => ['Caseworkers', 'PartnerAgencies']]])
+            ->orderBy(['Requests.submitted_at' => 'DESC']);
+
+        if ($id !== null) {
+            $allocations->where(['Allocations.item_id' => $id]);
+        }
+
+        $allocations = $allocations->all();
+        $item = $id !== null ? $this->fetchTable('Items')->get($id) : null;
+
+        $this->set(compact('allocations', 'item'));
     }
 
     /**
@@ -100,4 +110,17 @@ class AllocationsController extends AppController
 
         return $this->redirect(['action' => 'index']);
     }
+
+    /**
+     * Get list of requested items with a pending status.
+     */
+    public function allocate($itemId = null)
+    {
+        $this->Flash->success(__('Item allocated.'));
+        return $this->redirect(['action' => 'view', $claim->item_id]);
+    }
+
+    /**
+     * 
+     */
 }

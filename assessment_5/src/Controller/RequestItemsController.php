@@ -26,15 +26,23 @@ class RequestItemsController extends AppController
 
     /**
      * View method
-     *
-     * @param string|null $id Request Item id.
-     * @return \Cake\Http\Response|null|void Renders view
-     * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
+     * View list of items that are currently being requested and have a pending status.
      */
-    public function view($id = null)
+    public function view()
     {
-        $requestItem = $this->RequestItems->get($id, contain: ['Requests', 'Items']);
-        $this->set(compact('requestItem'));
+        // Fetch Items table for query
+        $items = $this->fetchTable('Items')->find()
+            // Join Items with RequestItems to find items with Pending status
+            ->innerJoinWith('RequestItems', function ($q) {
+                return $q->where(['RequestItems.status' => 'Pending']);
+            })
+            // Group so item only appears once in table
+            ->group(['Items.item_id'])
+            ->orderBy(['Items.item_id' => 'ASC'])
+            ->all();
+
+        // Send list to template
+        $this->set(compact('items'));
     }
 
     /**
@@ -101,5 +109,39 @@ class RequestItemsController extends AppController
         }
 
         return $this->redirect(['action' => 'index']);
+    }
+
+    /**
+     * Details page for a specific item showing list of requests
+     * that are requesting this item. 
+     */
+    public function details($id = null)
+    {
+        // Fetch Items table and get specific item based on ID given.
+        $items = $this->fetchTable('Items');
+        $item = $items->get($id);
+
+        // Get all request items that have specific item and status Pending.
+        $claims = $this->fetchTable('RequestItems')->find()
+            ->where([
+                'RequestItems.item_id' => $id,
+                'RequestItems.status' => 'Pending',
+            ])
+            // Join caseworker and agency for attributes to be displayed.
+            ->contain([
+                'Requests' => [
+                    'Caseworkers' => [
+                        'fields' => ['user_id', 'first_name', 'last_name', 'email'],
+                    ],
+                    'PartnerAgencies' => [
+                        'fields' => ['partner_agency_id', 'agency_name'],
+                    ],
+                ],
+            ])
+            // Order by oldest request (older requests auto get the lowest id)
+            ->orderBy(['Requests.request_id' => 'ASC'])
+            ->all();
+
+        $this->set(compact('item', 'claims'));
     }
 }
