@@ -82,17 +82,49 @@ class RequestsTable extends Table
             ->integer('partner_agency_id')
             ->notEmptyString('partner_agency_id');
 
+
         $validator
             ->scalar('client_household_suburb')
             ->maxLength('client_household_suburb', 128)
-            ->requirePresence('client_household_suburb', 'create')
-            ->notEmptyString('client_household_suburb', 'Please enter the client household suburb.');
+            ->requirePresence(
+                'client_household_suburb',
+                'create',
+                'This field cannot be empty.'
+            )
+            ->notEmptyString(
+                'client_household_suburb',
+                'This field cannot be empty.'
+            );
 
         $validator
             ->scalar('priority')
-            ->inList('priority', ['Low', 'Normal', 'High'], 'Priority must be Low, Normal or High.')
-            ->requirePresence('priority', 'create')
-            ->notEmptyString('priority', 'Please select a priority.');
+            ->inList(
+                'priority',
+                ['Low', 'Normal', 'High'],
+                'Please select a valid priority.'
+            )
+            ->requirePresence(
+                'priority',
+                'create',
+                'This field cannot be empty.'
+            )
+            ->notEmptyString(
+                'priority',
+                'This field cannot be empty.'
+            );
+
+        $validator
+            ->scalar('relevant_circumstances')
+            ->requirePresence(
+                'relevant_circumstances',
+                'create',
+                'This field cannot be empty.'
+            )
+            ->notEmptyString(
+                'relevant_circumstances',
+                'This field cannot be empty.'
+            );
+
 
         $validator
             ->inList('status', array_keys(self::STATUSES), 'Invalid request status.');
@@ -110,13 +142,16 @@ class RequestsTable extends Table
             ->allowEmptyDateTime('submitted_at');
 
         $validator
-            ->scalar('relevant_circumstances')
-            ->requirePresence('relevant_circumstances', 'create')
-            ->notEmptyString('relevant_circumstances');
-
-        $validator
             ->scalar('transport_constraints')
-            ->allowEmptyString('transport_constraints');
+            ->requirePresence(
+                'transport_constraints',
+                'create',
+                'This field cannot be empty.'
+            )
+            ->notEmptyString(
+                'transport_constraints',
+                'This field cannot be empty.'
+            );
 
         return $validator;
     }

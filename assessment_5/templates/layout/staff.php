@@ -47,6 +47,13 @@ $navItems = [
         'action' => 'index',
         'active' => $controller === 'Requests',
     ],
+    [
+        'label' => 'Allocations',
+        'icon' => 'bi-clipboard-check',
+        'controller' => 'Allocations',
+        'action' => 'index',
+        'active' => $controller === 'Allocations',
+    ],
 ];
 ?>
 

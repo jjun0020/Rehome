@@ -465,4 +465,24 @@ class DonationOffersController extends AppController
         $this->set(compact('donationOffer'));
     }
 
+    public function browse()
+    {
+        $this->viewBuilder()->setLayout('caseworker');
+        $query = $this->Items->find()
+            // Items with 'Available' status
+            ->where([
+                'Items.status' => 'Available'
+            ])
+            // DO NOT show donor contact details
+            -> contain(['DonationOffers' => function($q) {
+                return $q->select(['DonationOffers.donation_offer_id']);
+            }])
+            // Order item by category, item name
+            ->orderAsc('Items.category');
+
+        $items = $this->paginate($query);
+        $this->set(compact('items'));
+    }
+
+
 }

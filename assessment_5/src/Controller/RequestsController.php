@@ -66,6 +66,7 @@ class RequestsController extends AppController
      */
     public function add()
     {
+        $this->viewBuilder()->setLayout('caseworker');
         $caseworker = $this->currentCaseworker();
         $agency = $caseworker->partner_agency;
 

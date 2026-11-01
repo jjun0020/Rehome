@@ -109,113 +109,6 @@ $sections = [
     'https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css'
 ) ?>
 
-<div class="rh-dashboard">
-
-    <!-- Sidebar -->
-    <aside class="rh-sidebar">
-
-        <div class="rh-brand">
-            <div class="rh-brand-icon">
-                <div class="rh-brand-icon">
-                    <span aria-hidden="true">♧</span>
-                </div>
-            </div>
-
-            <div>
-                <div class="rh-brand-name">ReHome</div>
-                <div class="rh-brand-subtitle">
-                    FURNITURE COLLECTIVE
-                </div>
-            </div>
-        </div>
-
-        <nav class="rh-nav">
-
-            <?= $this->Html->link(
-                '<i class="bi bi-grid rh-nav-icon"></i> Overview',
-                ['controller' => 'Users', 'action' => 'staffDashboard'],
-                [
-                    'escape' => false,
-                    'class' => 'rh-nav-link active',
-                ]
-            ) ?>
-
-            <?= $this->Html->link(
-                '<i class="bi bi-gift rh-nav-icon"></i> Donation offers',
-                ['controller' => 'DonationOffers', 'action' => 'index'],
-                [
-                    'escape' => false,
-                    'class' => 'rh-nav-link',
-                ]
-            ) ?>
-
-            <?= $this->Html->link(
-                '<i class="bi bi-box-seam rh-nav-icon"></i> Furniture inventory',
-                ['controller' => 'Items', 'action' => 'index'],
-                [
-                    'escape' => false,
-                    'class' => 'rh-nav-link',
-                ]
-            ) ?>
-
-            <?= $this->Html->link(
-                '<i class="bi bi-clipboard rh-nav-icon"></i> Item requests',
-                ['controller' => 'RequestItems', 'action' => 'view'],
-                [
-                    'escape' => false,
-                    'class' => 'rh-nav-link',
-                ]
-            ) ?>
-
-            <?= $this->Html->link(
-                '<i class="bi bi-clipboard rh-nav-icon"></i> Allocations',
-                ['controller' => 'Allocations', 'action' => 'view'],
-                [
-                    'escape' => false,
-                    'class' => 'rh-nav-link',
-                ]
-            ) ?>
-
-        </nav>
-
-
-        <div class="rh-sidebar-bottom">
-
-            <div class="rh-profile-card">
-
-                <div class="rh-profile-avatar">
-                    <?= h(strtoupper(substr($firstName, 0, 1))) ?>
-                </div>
-
-                <div class="rh-profile-info">
-                    <div class="rh-profile-name">
-                        <?= h($firstName) ?>
-                    </div>
-
-                    <div class="rh-profile-role">
-                        <span class="rh-online-dot"></span>
-                        ReHome Staff
-                    </div>
-                </div>
-
-                <?= $this->Html->link(
-                    '<i class="bi bi-box-arrow-right"></i>',
-                    ['controller' => 'Users', 'action' => 'logout'],
-                    [
-                        'escape' => false,
-                        'class' => 'rh-logout-btn',
-                        'title' => 'Log out',
-                        'aria-label' => 'Log out',
-                    ]
-                ) ?>
-
-            </div>
-        </div>
-    </aside>
-
-    <!-- Main dashboard -->
-    <main class="rh-main">
-
         <div class="rh-date">
             <?= h(strtoupper(date('l, j F'))) ?>
         </div>
@@ -231,19 +124,6 @@ $sections = [
                     Here's what needs attention across ReHome today.
                 </p>
             </div>
-
-            <?= $this->Html->link(
-                'Review new offers <i class="bi bi-arrow-up-right"></i>',
-                [
-                    'controller' => 'Items',
-                    'action' => 'index',
-                    '?' => ['status' => 'Submitted'],
-                ],
-                [
-                    'escape' => false,
-                    'class' => 'rh-action',
-                ]
-            ) ?>
 
         </div>
 
