@@ -47,6 +47,10 @@ class ItemsTable extends Table
             'foreignKey' => 'donation_offer_id',
             'joinType' => 'INNER',
         ]);
+
+        $this->hasMany('RequestItems', [
+            'foreignKey' => 'item_id',
+        ]);
     }
 
     /**

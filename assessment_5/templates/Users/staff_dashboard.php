@@ -160,7 +160,16 @@ $sections = [
 
             <?= $this->Html->link(
                 '<i class="bi bi-clipboard rh-nav-icon"></i> Item requests',
-                ['controller' => 'Requests', 'action' => 'index'],
+                ['controller' => 'RequestItems', 'action' => 'view'],
+                [
+                    'escape' => false,
+                    'class' => 'rh-nav-link',
+                ]
+            ) ?>
+
+            <?= $this->Html->link(
+                '<i class="bi bi-clipboard rh-nav-icon"></i> Allocations',
+                ['controller' => 'Allocations', 'action' => 'view'],
                 [
                     'escape' => false,
                     'class' => 'rh-nav-link',
