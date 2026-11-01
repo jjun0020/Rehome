@@ -35,17 +35,17 @@ class Request extends Entity
      * @var array<string, bool>
      */
     protected array $_accessible = [
-        'caseworker_id' => true,
-        'partner_agency_id' => true,
+        'caseworker_id' => false,
+        'partner_agency_id' => false,
         'client_household_suburb' => true,
         'priority' => true,
-        'status' => true,
+        'status' => false,
         'staff_decision_notes' => true,
         'decline_or_closure_reason' => true,
-        'submitted_at' => true,
+        'submitted_at' => false,
         'relevant_circumstances' => true,
         'transport_constraints' => true,
-        'caseworker' => true,
-        'partner_agency' => true,
+        'caseworker' => false,
+        'partner_agency' => false,
     ];
 }

@@ -164,10 +164,12 @@ class UsersController extends AppController
                 contain: ['PartnerAgency']
             );
 
+            // Check user account status is Active.
             if ($user->account_status !== 'Active') {
                 return $this->rejectLogin();
             }
 
+            // If user is Caseworker, check partner agency status is Active.
             if ($user->role === 'Caseworker') {
                 $agency = $user->partner_agency;
 
@@ -176,6 +178,7 @@ class UsersController extends AppController
                 }
             }
 
+            // Redirect based on role
             $default = $user->role === 'Staff'
                 ? ['controller' => 'Users', 'action' => 'staffDashboard']
                 : ['controller' => 'Users', 'action' => 'caseworkerDashboard'];
@@ -289,11 +292,91 @@ class UsersController extends AppController
      */
     public function caseworkerDashboard()
     {
-        // Ensure that only caseworker role users can see this page.
-        $identity = $this->request->getAttribute('identity');
-        if ($identity->role !== 'Caseworker') {
-            throw new \Cake\Http\Exception\ForbiddenException();
+        $identity = $this->Authentication->getIdentity();
+        $caseworker = $identity->getOriginalData();
+
+        // Double check only caseworker role, account and agency status.
+        if ($caseworker->role !== 'Caseworker' || $caseworker->account_status !== 'Active'){
+            throw new \Cake\Http\Exception\ForbiddenException(__('Caseworker access only.'));
         }
+
+        $caseworker = $this->Users->get($caseworker->user_id, contain: ['PartnerAgency']);
+        $agency = $caseworker->partner_agency;
+
+        if (!$agency || $agency->status !== 'Active'){
+            throw new \Cake\Http\Exception\ForbiddenException(__('Your partner agency is not active.'));
+        }
+
+        // Server-side filtering for Category, Item Type, Condition
+        $itemsTable = $this->fetchTable('Items');
+        $category = (string)$this->request->getQuery('category', '');
+        $item_type = (string)$this->request->getQuery('item_type', '');
+        $condition = (string)$this->request->getQuery('`condition`', '');
+        $search = trim((string)$this->request->getQuery('q'));
+
+        // Table only includes items that have the Available status
+        $query = $itemsTable->find()
+            ->where([
+                'Items.status' => 'Available',
+            ])
+            ->orderAsc('Items.category');
+
+        // Filter category
+        if (in_array($category, ['Furniture', 'Appliance'], true)){
+            $query->where(['Items.category' => $category]);
+        }
+
+        // Filter item
+        if ($item_type !== ''){
+            $query->where(['Items.item_type' => $item_type]);
+        }
+
+        // Item dropdown filter, select from item types present in the table
+        $typeOptions = $itemsTable->find()
+            ->select(['item_type'])
+            ->where([
+                'status' => 'Available',
+                'category IN' => ['Furniture', 'Appliance'],
+                '`Items`.`item_type` IS NOT' => null,
+            ])
+            ->distinct(['item_type'])
+            ->orderAsc('item_type')
+            ->all()
+            ->combine('item_type', 'item_type')
+            ->toArray();
+
+        // Filter condition
+        if ($condition !== ''){
+            $query->where(['Items.condition' => $condition]);
+        }
+
+        // Condition dropdown filter, select from conditions present in the table
+        $conditionOptions = $itemsTable->find()
+            ->select(['Items.condition'])
+            ->where([
+                'status' => 'Available',
+                'category IN' => ['Furniture', 'Appliance'],
+                'Items.condition IS NOT' => null,
+            ])
+            ->distinct(['Items.condition'])
+            ->orderAsc('Items.condition')
+            ->all()
+            ->combine('condition', 'condition')
+            ->toArray();
+
+        $items = $this->paginate($query, ['limit' => 12]);
+        $cartItemIds = $this->fetchTable('CartItems')->find()
+            ->where(['CartItems.user_id' => $caseworker->user_id])
+            ->all()
+            ->extract('item_id')
+            ->toArray();
+        $cartCount = count($cartItemIds);
+
+        $this->set(compact(
+            'items', 'caseworker', 'agency', 'cartCount', 'cartItemIds',
+            'category', 'item_type', 'typeOptions', 'condition', 'conditionOptions'
+        ));
+        $this->viewBuilder()->setTemplate('caseworker_dashboard');
     }
 
     /**
