@@ -1,0 +1,253 @@
+
+.rh-offer-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin: 28px 0 18px;
+}
+
+.rh-offer-search {
+    display: flex;
+    flex: 1;
+    max-width: 480px;
+    gap: 8px;
+    margin: 0;
+}
+
+.rh-offer-search input {
+    flex: 1;
+    min-width: 0;
+    padding: 13px 16px;
+    background: #fff;
+    border: 1px solid #e5e3de;
+    border-radius: 9px;
+    font-size: 13px;
+}
+
+.rh-offer-search button {
+    background: #c65d3d;
+    color: white;
+    border: none;
+    border-radius: 9px;
+    padding: 0 17px;
+    cursor: pointer;
+}
+
+.rh-offer-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.rh-filter-pill {
+    padding: 9px 16px;
+    background: #fff;
+    border: 1px solid #e8e5df;
+    border-radius: 30px;
+    color: #7c8983;
+    font-size: 12px;
+    text-decoration: none;
+}
+
+.rh-filter-pill.active {
+    background: #25332e;
+    border-color: #25332e;
+    color: #fff;
+}
+
+.rh-offer-table-wrap {
+    background: white;
+    border-radius: 15px;
+    overflow-x: auto;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.045);
+}
+
+.rh-offer-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.rh-offer-table thead {
+    background: #faf9f7;
+}
+
+.rh-offer-table th {
+    padding: 17px 15px;
+    color: #89958e;
+    font-size: 10px;
+    letter-spacing: 0.8px;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.rh-offer-table td {
+    padding: 17px 15px;
+    border-top: 1px solid #f0eeeb;
+    color: #34423c;
+    vertical-align: middle;
+}
+
+.rh-reference {
+    font-weight: 700;
+}
+
+.rh-offer-row:hover {
+    background: #fdfbf9;
+}
+
+.rh-offer-status,
+.rh-item-status {
+    display: inline-block;
+    padding: 7px 11px;
+    background: #f0f0ee;
+    border-radius: 20px;
+    font-size: 11px;
+    color: #64716b;
+    white-space: nowrap;
+}
+
+.rh-expand-btn,
+.rh-review-btn {
+    display: inline-block;
+    background: #fff;
+    border: 1px solid #d9dfd6;
+    color: #55725c;
+    border-radius: 7px;
+    padding: 8px 12px;
+    font-size: 12px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.rh-expand-btn:hover,
+.rh-review-btn:hover {
+    background: #e9f0e7;
+    color: #38543f;
+}
+
+.rh-expanded-row td {
+    background: #faf8f5;
+    padding: 16px 22px;
+}
+
+.rh-expanded-row[hidden] {
+    display: none;
+}
+
+.rh-expanded-content {
+    padding: 6px 10px;
+}
+
+.rh-expanded-heading {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 14px;
+    color: #25332e;
+}
+
+.rh-item-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 14px 0;
+    border-top: 1px solid #e9e5df;
+}
+
+.rh-item-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: #25332e;
+}
+
+.rh-item-description,
+.rh-item-meta {
+    margin-top: 4px;
+    font-size: 11px;
+    color: #89958e;
+}
+
+.rh-item-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.rh-offer-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    margin-top: 24px;
+    font-size: 12px;
+}
+
+.rh-offer-pagination a {
+    color: #c65d3d;
+    text-decoration: none;
+}
+
+.rh-offer-pagination p {
+    width: 100%;
+    color: #89958e;
+}
+
+@media (max-width: 750px) {
+    .rh-offer-toolbar {
+        align-items: stretch;
+    }
+
+    .rh-offer-search {
+        max-width: none;
+        width: 100%;
+    }
+
+    .rh-offer-table {
+        min-width: 750px;
+    }
+
+    .rh-item-row {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+
+.rh-accept-btn,
+.rh-reject-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 14px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.rh-accept-btn {
+    background: #e8f0e7;
+    border: 1px solid #cadcc8;
+    color: #4b7154;
+}
+
+.rh-accept-btn:hover {
+    background: #d5e6d3;
+    color: #355c3e;
+}
+
+.rh-reject-btn {
+    background: #f9e9e6;
+    border: 1px solid #edcbc6;
+    color: #b64e45;
+}
+
+.rh-reject-btn:hover {
+    background: #f2d7d2;
+    color: #993b33;
+}
