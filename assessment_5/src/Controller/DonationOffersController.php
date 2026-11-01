@@ -305,4 +305,82 @@ class DonationOffersController extends AppController
 
         return $result;
     }
+
+    public function index()
+    {
+        $this->request->allowMethod(['get']);
+        $this->viewBuilder()->setLayout('staff');
+
+        // Only active staff can view donation offers.
+        $identity = $this->request->getAttribute('identity');
+
+        if (
+            $identity === null ||
+            $identity->get('role') !== 'Staff' ||
+            $identity->get('account_status') !== 'Active'
+        ) {
+            throw new \Cake\Http\Exception\ForbiddenException(
+                'Staff access required.'
+            );
+        }
+
+        $offers = $this->fetchTable('DonationOffers');
+
+        $query = $offers->find()
+            ->contain(['Items'])
+            ->orderBy([
+                'DonationOffers.donation_offer_id' => 'DESC',
+            ]);
+
+        // Search by donor, suburb or reference number.
+        $search = trim((string)$this->request->getQuery('search', ''));
+
+        if ($search !== '') {
+            $conditions = [
+                'DonationOffers.donor_name LIKE' => '%' . $search . '%',
+                'DonationOffers.pick_up_suburb LIKE' => '%' . $search . '%',
+            ];
+
+            if (ctype_digit($search)) {
+                $conditions['DonationOffers.donation_offer_id'] =
+                    (int)$search;
+            }
+
+            $query->where(['OR' => $conditions]);
+        }
+
+        // Filter offers based on their individual item statuses.
+        $filter = (string)$this->request->getQuery('filter', 'all');
+
+        $filterStatuses = [
+            'new' => ['Submitted'],
+            'review' => ['Under review'],
+            'accepted' => ['Accepted - awaiting arrival'],
+        ];
+
+        if (isset($filterStatuses[$filter])) {
+            $query->matching('Items', function ($q) use (
+                $filterStatuses,
+                $filter
+            ) {
+                return $q->where([
+                    'Items.status IN' => $filterStatuses[$filter],
+                ]);
+            })->distinct(['DonationOffers.donation_offer_id']);
+        }
+
+        $this->paginate = [
+            'limit' => 10,
+            'maxLimit' => 50,
+        ];
+
+        $donationOffers = $this->paginate($query);
+
+        $this->set(compact(
+            'donationOffers',
+            'search',
+            'filter'
+        ));
+    }
+
 }
