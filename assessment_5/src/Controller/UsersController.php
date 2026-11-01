@@ -203,14 +203,86 @@ class UsersController extends AppController
     /**
      * Staff Dashboard
      */
+
     public function staffDashboard()
     {
-        // Ensure that only staff role users can see this page.
+        $this->viewBuilder()->setLayout('staff');
+        // Only active staff can access the dashboard.
         $identity = $this->request->getAttribute('identity');
-        if ($identity->role !== 'Staff') {
-            throw new \Cake\Http\Exception\ForbiddenException();
+
+        if (
+            $identity === null ||
+            $identity->get('role') !== 'Staff' ||
+            $identity->get('account_status') !== 'Active'
+        ) {
+            throw new \Cake\Http\Exception\ForbiddenException(
+                'Staff access required.'
+            );
         }
+
+        // Load existing tables.
+        $itemsTable = $this->fetchTable('Items');
+        $requestsTable = $this->fetchTable('Requests');
+        $allocationsTable = $this->fetchTable('Allocations');
+
+        // Item status counts.
+        $itemStatuses = [
+            'submittedItems' => 'Submitted',
+            'underReviewItems' => 'Under review',
+            'awaitingArrivalItems' => 'Accepted - awaiting arrival',
+            'availableItems' => 'Available',
+            'allocatedItems' => 'Allocated',
+        ];
+
+        $counts = [];
+
+        foreach ($itemStatuses as $key => $status) {
+            $counts[$key] = $itemsTable->find()
+                ->where(['Items.status' => $status])
+                ->count();
+        }
+
+        // Caseworker request counts.
+        $counts['submittedRequests'] = $requestsTable->find()
+            ->where(['Requests.status' => 'Submitted'])
+            ->count();
+
+        $counts['partiallyAllocatedRequests'] = $requestsTable->find()
+            ->where(['Requests.status' => 'Partially allocated'])
+            ->count();
+
+        // Current calendar month.
+        $monthStart = (new \DateTimeImmutable(
+            'first day of this month 00:00:00'
+        ))->format('Y-m-d H:i:s');
+
+        $nextMonth = (new \DateTimeImmutable(
+            'first day of next month 00:00:00'
+        ))->format('Y-m-d H:i:s');
+
+
+        // Monthly allocation events.
+        // Confirm these column names against your database.
+
+        $allocationDates = [
+            'confirmedAllocations' => 'allocated_at',
+            'collectedAllocations' => 'collected_at',
+            'expiredAllocations' => 'expired_at',
+        ];
+
+        foreach ($allocationDates as $key => $dateField) {
+            $counts[$key] = $allocationsTable->find()
+                ->where([
+                    "Allocations.$dateField >=" => $monthStart,
+                    "Allocations.$dateField <" => $nextMonth,
+                ])
+                ->count();
+        }
+
+
+        $this->set(compact('counts'));
     }
+
 
     /**
      * Caseworker Dashboard

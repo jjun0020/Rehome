@@ -29,11 +29,11 @@ Password: welcome123
 04 Public Donation Submission (Jinda)
 05 Item-level donation review and inventory management (Jinda)
 06 Item browsing, cart, and multi-item requests (Miko)
-07 Item-centred allocation and concurrency protection
-08  Search and filtering
-09 Detail Page
-10 Dashboard
-11 Validation, workflow rules, and data integrity
+07 Item-centred allocation and concurrency protection (Miko)
+08 Search and filtering (Miko)
+09 Detail Page (Miko)
+10 Dashboard (Jinda)
+11 Validation, workflow rules, and data integrity (jinda)
 12 Privacy and secure handling of information (Miko)
 13 User experience, relationship controls, and accessibility (Jinda)
 14 Item Image (Jinda)
