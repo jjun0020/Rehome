@@ -17,6 +17,7 @@ class RequestsController extends AppController
      */
     public function index()
     {
+        $this->viewBuilder()->setLayout('staff');
         $query = $this->Requests->find()
             ->contain(['Caseworkers', 'PartnerAgencies']);
         $requests = $this->paginate($query);
