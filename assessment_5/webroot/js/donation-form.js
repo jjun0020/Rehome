@@ -146,7 +146,7 @@
 
         const explanation = document.createElement('p');
         explanation.textContent =
-            'Correct the errors below. Your selected photos have been kept.';
+            'Correct the errors below.';
         summary.appendChild(explanation);
 
         general.forEach(text => {

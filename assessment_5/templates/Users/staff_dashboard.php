@@ -300,12 +300,7 @@ $sections = [
 
             <?php endforeach; ?>
 
-</div>
 
     </section>
 
 <?php endforeach; ?>
-
-</main>
-
-</div>

@@ -7,11 +7,7 @@
 
 $this->assign('title', 'Donation Offers');
 
-echo $this->Html->css('staff-dashboard');
-echo $this->Html->css('donation-offers');
-
-$identity = $this->request->getAttribute('identity');
-$firstName = (string)($identity?->get('first_name') ?? 'Staff');
+$this->Html->css('donation-offers', ['block' => true]);
 
 $filters = [
     'all' => 'All offers',
@@ -20,78 +16,6 @@ $filters = [
     'accepted' => 'Accepted',
 ];
 ?>
-
-<div class="rh-dashboard">
-
-    <aside class="rh-sidebar">
-
-        <div class="rh-brand">
-            <div class="rh-brand-icon">
-                <span aria-hidden="true">♧</span>
-            </div>
-
-            <div>
-                <div class="rh-brand-name">ReHome</div>
-                <div class="rh-brand-subtitle">
-                    FURNITURE COLLECTIVE
-                </div>
-            </div>
-        </div>
-
-        <nav class="rh-nav">
-
-            <?= $this->Html->link(
-                'Overview',
-                ['controller' => 'Users', 'action' => 'staffDashboard'],
-                ['class' => 'rh-nav-link']
-            ) ?>
-
-            <?= $this->Html->link(
-                'Donation offers',
-                ['controller' => 'DonationOffers', 'action' => 'index'],
-                ['class' => 'rh-nav-link active']
-            ) ?>
-
-            <?= $this->Html->link(
-                'Furniture inventory',
-                ['controller' => 'Items', 'action' => 'index'],
-                ['class' => 'rh-nav-link']
-            ) ?>
-
-            <?= $this->Html->link(
-                'Item requests',
-                ['controller' => 'Requests', 'action' => 'index'],
-                ['class' => 'rh-nav-link']
-            ) ?>
-
-        </nav>
-
-        <div class="rh-sidebar-bottom">
-            <div class="rh-profile-card">
-                <div class="rh-profile-avatar">
-                    <?= h(strtoupper(substr($firstName, 0, 1))) ?>
-                </div>
-
-                <div class="rh-profile-info">
-                    <div class="rh-profile-name">
-                        <?= h($firstName) ?>
-                    </div>
-                    <div class="rh-profile-role">
-                        ReHome Staff
-                    </div>
-                </div>
-
-                <?= $this->Html->link(
-                    'Log out',
-                    ['controller' => 'Users', 'action' => 'logout'],
-                    ['class' => 'rh-logout-btn']
-                ) ?>
-            </div>
-        </div>
-
-    </aside>
-
-    <main class="rh-main">
 
         <div class="rh-date">
             DONATION MANAGEMENT
@@ -181,33 +105,88 @@ $filters = [
 
                 <tbody>
 
+                <?php if (count($donationOffers) === 0): ?>
+                    <tr>
+                        <td colspan="7">
+                            <div class="rh-empty-state">
+                                <i class="bi bi-search"></i>
+
+                                <h3>No donation offers found</h3>
+
+                                <p>
+                                    <?php if ($search !== ''): ?>
+                                        No results found for
+                                        <strong><?= h($search) ?></strong>.
+                                        Try a different reference, donor name or suburb.
+                                    <?php else: ?>
+                                        There are no donation offers matching this filter.
+                                    <?php endif; ?>
+                                </p>
+                            </div>
+                        </td>
+                    </tr>
+                <?php endif; ?>
+
                 <?php foreach ($donationOffers as $offer): ?>
+
 
                     <?php
                     $items = $offer->items ?? [];
+
                     $statuses = array_map(
                         fn($item) => $item->status,
                         $items
                     );
 
-                    $total = count($items);
+                    $total = count($statuses);
+
                     $submitted = count(array_filter(
                         $statuses,
                         fn($s) => $s === 'Submitted'
                     ));
+
+                    $underReview = count(array_filter(
+                        $statuses,
+                        fn($s) => $s === 'Under review'
+                    ));
+
                     $rejected = count(array_filter(
                         $statuses,
                         fn($s) => $s === 'Rejected'
                     ));
 
+                    $accepted = count(array_filter(
+                        $statuses,
+                        fn($s) => in_array($s, [
+                            'Accepted - awaiting arrival',
+                            'Available',
+                            'Allocated'
+                        ], true)
+                    ));
+
                     if ($total === 0) {
                         $offerStatus = 'No items';
+
                     } elseif ($submitted === $total) {
                         $offerStatus = 'Submitted';
+
+                    } elseif ($submitted > 0 || $underReview > 0) {
+                        // At least one item still needs a review decision
+                        $offerStatus = 'In progress';
+
                     } elseif ($rejected === $total) {
                         $offerStatus = 'Rejected';
+
+                    } elseif ($accepted === $total) {
+                        // All items were accepted, regardless of arrival/allocation
+                        $offerStatus = 'Accepted';
+
+                    } elseif ($accepted > 0 && $rejected > 0) {
+                        // All decisions made, but some accepted and some rejected
+                        $offerStatus = 'Mixed outcome';
+
                     } else {
-                        $offerStatus = 'Mixed / In progress';
+                        $offerStatus = 'In progress';
                     }
                     ?>
 
@@ -238,17 +217,48 @@ $filters = [
                                 </span>
                         </td>
 
+
                         <td>
-                            <button
-                                type="button"
-                                class="rh-expand-btn"
-                                data-target="offer-items-<?= (int)$offer->donation_offer_id ?>"
-                                aria-expanded="false"
-                                aria-controls="offer-items-<?= (int)$offer->donation_offer_id ?>"
-                            >
-                                View items ▾
-                            </button>
+                            <div class="rh-offer-actions">
+
+                                <?= $this->Html->link(
+                                    'View Details',
+                                    [
+                                        'controller' => 'DonationOffers',
+                                        'action' => 'view',
+                                        $offer->donation_offer_id,
+                                    ],
+                                    ['class' => 'rh-review-btn']
+                                ) ?>
+
+
+                                <?= $this->Html->link(
+                                    '<i class="bi bi-pencil-square"></i> Edit',
+                                    [
+                                        'controller' => 'DonationOffers',
+                                        'action' => 'edit',
+                                        $offer->donation_offer_id
+                                    ],
+                                    [
+                                        'class' => 'rh-index-edit-btn',
+                                        'escape' => false
+                                    ]
+                                ) ?>
+
+
+                                <button
+                                    type="button"
+                                    class="rh-expand-btn"
+                                    data-target="offer-items-<?= (int)$offer->donation_offer_id ?>"
+                                    aria-expanded="false"
+                                    aria-controls="offer-items-<?= (int)$offer->donation_offer_id ?>"
+                                >
+                                    All items ▾
+                                </button>
+
+                            </div>
                         </td>
+
 
                     </tr>
 
@@ -287,63 +297,48 @@ $filters = [
                                         </div>
 
 
+
                                         <div class="rh-item-actions">
+                                            <?php
+                                            $statusClass = match ($item->status) {
+                                                'Submitted' => 'status-submitted',
+                                                'Under review' => 'status-review',
+                                                'Accepted - awaiting arrival' => 'status-accepted',
+                                                'Available' => 'status-available',
+                                                'Rejected' => 'status-rejected',
+                                                'Allocated' => 'status-allocated',
+                                                default => 'status-submitted',
+                                            };
+                                            ?>
 
-                                            <span class="rh-item-status">
-                                                <?= h($item->status) ?>
-                                            </span>
+                                            <span class="rh-item-status <?= h($statusClass) ?>">
+        <?= h($item->status) ?>
+    </span>
 
-                                            <?php if (in_array(
-                                                $item->status,
-                                                ['Submitted', 'Under review'],
-                                                true
-                                            )): ?>
+                                            <?= $this->Html->link(
+                                                'View item',
+                                                [
+                                                    'controller' => 'Items',
+                                                    'action' => 'view',
+                                                    $item->item_id,
+                                                ],
+                                                [
+                                                    'class' => 'rh-review-btn'
+                                                ]
+                                            ) ?>
 
-                                                <?= $this->Html->link(
-                                                    'Accept',
-                                                    [
-                                                        'controller' => 'Items',
-                                                        'action' => 'review',
-                                                        $item->item_id,
-                                                        '?' => ['decision' => 'accept'],
-                                                    ],
-                                                    ['class' => 'rh-accept-btn']
-                                                ) ?>
-
-                                                <?= $this->Html->link(
-                                                    'Reject',
-                                                    [
-                                                        'controller' => 'Items',
-                                                        'action' => 'review',
-                                                        $item->item_id,
-                                                        '?' => ['decision' => 'reject'],
-                                                    ],
-                                                    ['class' => 'rh-reject-btn']
-                                                ) ?>
-
-                                                <?= $this->Html->link(
-                                                    'Review',
-                                                    [
-                                                        'controller' => 'Items',
-                                                        'action' => 'review',
-                                                        $item->item_id,
-                                                    ],
-                                                    ['class' => 'rh-review-btn']
-                                                ) ?>
-
-                                            <?php else: ?>
-
-                                                <?= $this->Html->link(
-                                                    'View details',
-                                                    [
-                                                        'controller' => 'Items',
-                                                        'action' => 'view',
-                                                        $item->item_id,
-                                                    ],
-                                                    ['class' => 'rh-review-btn']
-                                                ) ?>
-
-                                            <?php endif; ?>
+                                            <?= $this->Html->link(
+                                                '<i class="bi bi-pencil-square"></i> Edit',
+                                                [
+                                                    'controller' => 'Items',
+                                                    'action' => 'edit',
+                                                    $item->item_id,
+                                                ],
+                                                [
+                                                    'class' => 'rh-index-edit-btn',
+                                                    'escape' => false
+                                                ]
+                                            ) ?>
 
                                         </div>
 
@@ -376,9 +371,6 @@ $filters = [
             <p><?= $this->Paginator->counter() ?></p>
         </div>
 
-    </main>
-</div>
-
 <script>
     document.querySelectorAll('.rh-expand-btn').forEach(button => {
         button.addEventListener('click', () => {
@@ -389,7 +381,7 @@ $filters = [
             target.hidden = isOpen;
 
             button.setAttribute('aria-expanded', String(!isOpen));
-            button.textContent = isOpen ? 'View items ▾' : 'Hide items ▴';
+            button.textContent = isOpen ? 'All items ▾' : 'Hide items ▴';
         });
     });
 </script>
