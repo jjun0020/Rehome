@@ -3,112 +3,511 @@
  * @var \App\View\AppView $this
  * @var \App\Model\Entity\Item $item
  */
+
+$this->assign('title', 'Item Details');
+$this->Html->css('item-details', ['block' => true]);
+$this->Html->css('donation-offers', ['block' => true]);
+$notesError = $this->request->getQuery('error') === 'notes';
+
+$offerId = $item->donation_offer_id;
+$status = (string)($item->status ?? 'Submitted');
+
+$statusClass = match ($status) {
+    'Submitted' => 'submitted',
+    'Under review' => 'review',
+    'Rejected' => 'rejected',
+    'Accepted - awaiting arrival' => 'accepted',
+    'Available' => 'available',
+    'Allocated' => 'allocated',
+    default => 'default',
+};
+
+$display = static function ($value): string {
+    if ($value === null || trim((string)$value) === '') {
+        return 'Not provided';
+    }
+
+    return nl2br(h((string)$value));
+};
+
+// Uploaded images are stored in storage/donation-images.
+// They need a protected controller endpoint to display in the browser.
 ?>
-<div class="row">
-    <aside class="column">
-        <div class="side-nav">
-            <h4 class="heading"><?= __('Actions') ?></h4>
-            <?= $this->Html->link(__('Edit Item'), ['action' => 'edit', $item->item_id], ['class' => 'side-nav-item']) ?>
-            <?= $this->Form->postLink(__('Delete Item'), ['action' => 'delete', $item->item_id], ['confirm' => __('Are you sure you want to delete # {0}?', $item->item_id), 'class' => 'side-nav-item']) ?>
-            <?= $this->Html->link(__('List Items'), ['action' => 'index'], ['class' => 'side-nav-item']) ?>
-            <?= $this->Html->link(__('New Item'), ['action' => 'add'], ['class' => 'side-nav-item']) ?>
-        </div>
-    </aside>
-    <div class="column column-80">
-        <div class="items view content">
-            <h3><?= h($item->category) ?></h3>
-            <table>
-                <tr>
-                    <th><?= __('Donation Offer') ?></th>
-                    <td><?= $item->hasValue('donation_offer') ? $this->Html->link($item->donation_offer->donor_name, ['controller' => 'DonationOffers', 'action' => 'view', $item->donation_offer->donation_offer_id]) : '' ?></td>
-                </tr>
-                <tr>
-                    <th><?= __('Category') ?></th>
-                    <td><?= h($item->category) ?></td>
-                </tr>
-                <tr>
-                    <th><?= __('Item Type') ?></th>
-                    <td><?= h($item->item_type) ?></td>
-                </tr>
-                <tr>
-                    <th><?= __('Image') ?></th>
-                    <td><?= h($item->image) ?></td>
-                </tr>
-                <tr>
-                    <th><?= __('Condition') ?></th>
-                    <td><?= h($item->condition) ?></td>
-                </tr>
-                <tr>
-                    <th><?= __('Approximate Dimensions') ?></th>
-                    <td><?= h($item->approximate_dimensions) ?></td>
-                </tr>
-                <tr>
-                    <th><?= __('Brand') ?></th>
-                    <td><?= h($item->brand) ?></td>
-                </tr>
-                <tr>
-                    <th><?= __('Model') ?></th>
-                    <td><?= h($item->model) ?></td>
-                </tr>
-                <tr>
-                    <th><?= __('Status') ?></th>
-                    <td><?= h($item->status) ?></td>
-                </tr>
-                <tr>
-                    <th><?= __('Item Id') ?></th>
-                    <td><?= $this->Number->format($item->item_id) ?></td>
-                </tr>
-                <tr>
-                    <th><?= __('Arrival Confirmed By') ?></th>
-                    <td><?= $item->arrival_confirmed_by === null ? '' : $this->Number->format($item->arrival_confirmed_by) ?></td>
-                </tr>
-                <tr>
-                    <th><?= __('Arrival Confirmed At') ?></th>
-                    <td><?= h($item->arrival_confirmed_at) ?></td>
-                </tr>
-            </table>
-            <div class="text">
-                <strong><?= __('Description') ?></strong>
-                <blockquote>
-                    <?= $this->Text->autoParagraph(h($item->description)); ?>
-                </blockquote>
-            </div>
-            <div class="text">
-                <strong><?= __('Movement Information') ?></strong>
-                <blockquote>
-                    <?= $this->Text->autoParagraph(h($item->movement_information)); ?>
-                </blockquote>
-            </div>
-            <div class="text">
-                <strong><?= __('Concern Notes') ?></strong>
-                <blockquote>
-                    <?= $this->Text->autoParagraph(h($item->concern_notes)); ?>
-                </blockquote>
-            </div>
-            <div class="text">
-                <strong><?= __('Working Condition') ?></strong>
-                <blockquote>
-                    <?= $this->Text->autoParagraph(h($item->working_condition)); ?>
-                </blockquote>
-            </div>
-            <div class="text">
-                <strong><?= __('Electrical Safety Notes') ?></strong>
-                <blockquote>
-                    <?= $this->Text->autoParagraph(h($item->electrical_safety_notes)); ?>
-                </blockquote>
-            </div>
-            <div class="text">
-                <strong><?= __('Staff Review Notes') ?></strong>
-                <blockquote>
-                    <?= $this->Text->autoParagraph(h($item->staff_review_notes)); ?>
-                </blockquote>
-            </div>
-            <div class="text">
-                <strong><?= __('Rejection Reason') ?></strong>
-                <blockquote>
-                    <?= $this->Text->autoParagraph(h($item->rejection_reason)); ?>
-                </blockquote>
-            </div>
-        </div>
+
+<div class="rh-item-view">
+    <!-- Back navigation -->
+    <div class="rh-offer-back">
+        <?= $this->Html->link(
+            '<i class="bi bi-arrow-left"></i> Back to donation offers',
+            ['controller' => 'DonationOffers', 'action' => 'index'],
+            [
+                'class' => 'rh-back-btn',
+                'escape' => false
+            ]
+        ) ?>
     </div>
+
+    <!-- Header -->
+    <div class="rh-item-header">
+        <div>
+            <div class="rh-item-eyebrow">
+                DONATION MANAGEMENT / ITEM DETAILS
+            </div>
+
+            <h1>
+                <?= h(ucwords((string)$item->item_type)) ?>
+            </h1>
+
+            <p>
+                Item #<?= h($item->item_id) ?>
+                · Donation Offer RH-<?= h($offerId) ?>
+            </p>
+        </div>
+
+        <span class="rh-item-status rh-status-<?= h($statusClass) ?>">
+            <?= h($status) ?>
+        </span>
+    </div>
+
+    <!-- Item photo and basic information -->
+    <section class="rh-item-card">
+
+
+        <div class="rh-item-card-heading">
+
+            <div class="rh-item-card-icon">
+                <i class="bi bi-box-seam"></i>
+            </div>
+
+            <div>
+                <h2>Item information</h2>
+                <p>Details provided by the donor</p>
+            </div>
+
+            <div class="rh-edit-button-wrap">
+                <?= $this->Html->link(
+                    '<i class="bi bi-pencil-square"></i> Edit item details',
+                    [
+                        'controller' => 'Items',
+                        'action' => 'edit',
+                        $item->item_id
+                    ],
+                    [
+                        'class' => 'rh-edit-item-btn',
+                        'escape' => false
+                    ]
+                ) ?>
+            </div>
+        </div>
+
+        <div class="rh-item-grid">
+
+            <div class="rh-item-field">
+                <span>CATEGORY</span>
+                <strong><?= $display($item->category) ?></strong>
+            </div>
+
+            <div class="rh-item-field">
+                <span>ITEM TYPE</span>
+                <strong><?= $display($item->item_type) ?></strong>
+            </div>
+
+            <div class="rh-item-field">
+                <span>BRAND</span>
+                <strong><?= $display($item->brand) ?></strong>
+            </div>
+
+            <div class="rh-item-field">
+                <span>MODEL</span>
+                <strong><?= $display($item->model) ?></strong>
+            </div>
+
+            <div class="rh-item-field">
+                <span>APPROXIMATE DIMENSIONS</span>
+                <strong>
+                    <?= $display($item->approximate_dimensions) ?>
+                </strong>
+            </div>
+
+            <div class="rh-item-field">
+                <span>DONATION OFFER</span>
+
+                <?= $this->Html->link(
+                    'RH-' . $offerId,
+                    [
+                        'controller' => 'DonationOffers',
+                        'action' => 'view',
+                        $offerId,
+                    ],
+                    ['class' => 'rh-item-offer-link']
+                ) ?>
+            </div>
+
+        </div>
+
+        <div class="rh-item-note">
+            <div class="rh-item-note-label">DESCRIPTION</div>
+            <p><?= $display($item->description) ?></p>
+        </div>
+
+        <div class="rh-item-note">
+            <div class="rh-item-note-label">
+                UPLOADED IMAGE
+            </div>
+
+            <?php if (!empty($item->image)): ?>
+                <?= $this->Html->image(
+                    [
+                        'controller' => 'Items',
+                        'action' => 'image',
+                        $item->item_id,
+                    ],
+                    [
+                        'class' => 'rh-item-photo',
+                        'alt' => 'Photo of ' . $item->item_type,
+                    ]
+                ) ?>
+            <?php else: ?>
+                <p>No image uploaded.</p>
+            <?php endif; ?>
+        </div>
+
+    </section>
+
+    <!-- Condition and handling -->
+    <section class="rh-item-card">
+
+        <div class="rh-item-card-heading">
+            <div class="rh-item-card-icon">
+                <i class="bi bi-clipboard-check"></i>
+            </div>
+
+            <div>
+                <h2>Condition & handling</h2>
+                <p>Physical condition, movement and safety information</p>
+            </div>
+        </div>
+
+        <div class="rh-item-grid">
+
+            <div class="rh-item-field">
+                <span>CONDITION</span>
+                <strong><?= $display($item->condition) ?></strong>
+            </div>
+
+            <div class="rh-item-field">
+                <span>WORKING CONDITION</span>
+                <strong><?= $display($item->working_condition) ?></strong>
+            </div>
+
+        </div>
+
+        <div class="rh-item-note">
+            <div class="rh-item-note-label">
+                MOVEMENT INFORMATION
+            </div>
+            <p><?= $display($item->movement_information) ?></p>
+        </div>
+
+        <div class="rh-item-note">
+            <div class="rh-item-note-label">
+                CONCERN NOTES
+            </div>
+            <p><?= $display($item->concern_notes) ?></p>
+        </div>
+
+        <div class="rh-item-note">
+            <div class="rh-item-note-label">
+                ELECTRICAL SAFETY NOTES
+            </div>
+            <p><?= $display($item->electrical_safety_notes) ?></p>
+        </div>
+
+    </section>
+
+    <!-- Staff review -->
+    <section class="rh-item-card">
+
+        <div class="rh-item-card-heading">
+            <div class="rh-item-card-icon">
+                <i class="bi bi-shield-check"></i>
+            </div>
+
+            <div>
+                <h2>Staff review</h2>
+                <p>Assessment outcome and internal notes</p>
+            </div>
+        </div>
+
+        <div class="rh-item-grid">
+
+            <div class="rh-item-field">
+                <span>CURRENT STATUS</span>
+                <div>
+                    <span class="rh-item-status rh-status-<?= h($statusClass) ?>">
+                        <?= h($status) ?>
+                    </span>
+                </div>
+            </div>
+
+            <div class="rh-item-field">
+                <span>ARRIVAL CONFIRMED AT</span>
+                <strong>
+                    <?= $item->arrival_confirmed_at
+                        ? h($item->arrival_confirmed_at->format('d M Y, h:i A'))
+                        : 'Not confirmed' ?>
+                </strong>
+            </div>
+
+            <div class="rh-item-field">
+                <span>ARRIVAL CONFIRMED BY</span>
+                <strong>
+                    <?= $item->arrival_confirmed_by !== null
+                        ? 'Staff #' . h($item->arrival_confirmed_by)
+                        : 'Not confirmed' ?>
+                </strong>
+            </div>
+
+        </div>
+
+        <div class="rh-item-note">
+            <div class="rh-item-note-label">
+                STAFF REVIEW NOTES
+            </div>
+            <p><?= $display($item->staff_review_notes) ?></p>
+        </div>
+
+        <?php if ($status === 'Rejected' || !empty($item->rejection_reason)): ?>
+            <div class="rh-item-note rh-item-rejection-note">
+                <div class="rh-item-note-label">
+                    REJECTION REASON
+                </div>
+                <p><?= $display($item->rejection_reason) ?></p>
+            </div>
+        <?php endif; ?>
+    </section>
+
+
+
+
+    <?php if ($item->status === 'Submitted'): ?>
+
+        <!-- STEP 1: Start review -->
+        <section class="rh-item-card rh-start-review-card">
+            <h2>Start item review</h2>
+
+            <p class="rh-review-description">
+                This item has been submitted and is waiting for staff review.
+                Start reviewing this item before making a decision.
+            </p>
+
+            <?= $this->Form->create(null, [
+                'url' => [
+                    'controller' => 'Items',
+                    'action' => 'startReview',
+                    $item->item_id
+                ]
+            ]) ?>
+
+            <?= $this->Form->button(
+                '<i class="bi bi-clipboard-check"></i> Start review',
+                [
+                    'type' => 'submit',
+                    'class' => 'rh-start-review-btn',
+                    'escapeTitle' => false
+                ]
+            ) ?>
+
+            <?= $this->Form->end() ?>
+        </section>
+
+    <?php elseif ($item->status === 'Under review'): ?>
+
+        <!-- STEP 2: Accept or reject -->
+        <section class="rh-item-card rh-review-form-card" id="review-this-item">
+            <h2>Review this item</h2>
+
+            <p class="rh-review-description">
+                Check the item information before making a decision.
+                Your decision will update this item's status.
+            </p>
+
+            <?php
+            $notesError = $this->request->getQuery('error') === 'notes';
+            ?>
+
+            <?php if ($notesError): ?>
+                <div class="rh-review-error-summary" role="alert">
+                    <strong>Please check your review.</strong>
+                    <p>
+                        Correct the errors below.
+                        Your review has not been submitted.
+                    </p>
+                </div>
+            <?php endif; ?>
+
+            <?= $this->Form->create(null, [
+                'url' => [
+                    'controller' => 'Items',
+                    'action' => 'review',
+                    $item->item_id
+                ]
+            ]) ?>
+
+            <div class="rh-review-field">
+                <label for="staff-review-notes">
+                    Staff review notes <span class="rh-required">*</span>
+                </label>
+
+                <?= $this->Form->textarea('staff_review_notes', [
+                    'id' => 'staff-review-notes',
+                    'rows' => 4,
+                    'maxlength' => 2000,
+                    'placeholder' => 'Enter your observations about this item...',
+                    'aria-invalid' => $notesError ? 'true' : 'false',
+                    'aria-describedby' => $notesError
+                        ? 'staff-review-notes-error'
+                        : null
+                ]) ?>
+
+                <?php if ($notesError): ?>
+                    <p class="rh-review-field-error" id="staff-review-notes-error">
+                        This field cannot be empty.
+                    </p>
+                <?php endif; ?>
+            </div>
+
+            <div class="rh-review-field">
+                <label for="rejection-reason">
+                    Rejection reason
+                    <span class="rh-optional">(Optional)</span>
+                </label>
+
+                <?= $this->Form->textarea('rejection_reason', [
+                    'id' => 'rejection-reason',
+                    'rows' => 3,
+                    'maxlength' => 2000,
+                    'placeholder' => 'Explain why this item cannot be accepted (optional)...'
+                ]) ?>
+            </div>
+
+            <div class="rh-review-actions">
+                <?= $this->Form->button(
+                    'Accept item',
+                    [
+                        'type' => 'submit',
+                        'name' => 'decision',
+                        'value' => 'accept',
+                        'class' => 'rh-accept-btn'
+                    ]
+                ) ?>
+
+                <?= $this->Form->button(
+                    'Reject item',
+                    [
+                        'type' => 'submit',
+                        'name' => 'decision',
+                        'value' => 'reject',
+                        'class' => 'rh-reject-btn'
+                    ]
+                ) ?>
+            </div>
+
+            <?= $this->Form->end() ?>
+        </section>
+
+    <?php elseif ($item->status === 'Rejected'): ?>
+
+        <!-- STEP 3A: Rejected outcome -->
+        <section class="rh-item-card rh-review-result">
+            <h2>Review outcome</h2>
+
+            <p class="rh-review-rejected">
+                <i class="bi bi-x-circle-fill"></i>
+                This item has been rejected.
+            </p>
+
+            <div class="rh-review-field">
+                <strong>Staff review notes</strong>
+                <p>
+                    <?= nl2br(h($item->staff_review_notes ?: 'Not recorded')) ?>
+                </p>
+            </div>
+
+            <div class="rh-review-field">
+                <strong>Rejection reason</strong>
+                <p>
+                    <?= nl2br(h($item->rejection_reason ?: 'Not provided')) ?>
+                </p>
+            </div>
+        </section>
+
+    <?php elseif ($item->status === 'Accepted - awaiting arrival'): ?>
+
+        <!-- STEP 3B: Accepted outcome -->
+        <section class="rh-item-card rh-review-result">
+            <h2>Review outcome</h2>
+
+            <p class="rh-review-accepted">
+                <i class="bi bi-check-circle-fill"></i>
+                This item has been accepted and is awaiting arrival.
+            </p>
+
+            <div class="rh-review-field">
+                <strong>Staff review notes</strong>
+                <p>
+                    <?= nl2br(h($item->staff_review_notes ?: 'Not recorded')) ?>
+                </p>
+            </div>
+        </section>
+
+    <?php endif; ?>
+
+
+    <?php if ($item->status === 'Accepted - awaiting arrival'): ?>
+
+        <section class="rh-item-card rh-arrival-card">
+
+            <div class="rh-item-card-heading">
+                <div class="rh-item-card-icon">
+                    <i class="bi bi-box-seam"></i>
+                </div>
+
+                <div>
+                    <h2>Confirm item arrival</h2>
+                    <p>Update inventory when the item has arrived.</p>
+                </div>
+            </div>
+
+            <p class="rh-arrival-description">
+                Only confirm once this item has physically arrived at ReHome.
+                After confirmation, its status will change to Available
+                and it can be used in inventory.
+            </p>
+
+            <?= $this->Form->create(null, [
+                'url' => [
+                    'controller' => 'Items',
+                    'action' => 'confirmArrival',
+                    $item->item_id
+                ]
+            ]) ?>
+
+            <?= $this->Form->button(
+                '<i class="bi bi-check-circle"></i> Confirm arrival',
+                [
+                    'type' => 'submit',
+                    'class' => 'rh-confirm-arrival-btn',
+                    'escapeTitle' => false,
+                    'confirm' => 'Has this item physically arrived at ReHome?'
+                ]
+            ) ?>
+
+            <?= $this->Form->end() ?>
+
+        </section>
+
+    <?php endif; ?>
+
+
 </div>

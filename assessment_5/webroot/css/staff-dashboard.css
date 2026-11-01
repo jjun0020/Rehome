@@ -1,4 +1,3 @@
-
 :root {
     --rh-bg: #f7f5f1;
     --rh-sidebar: #fffdfa;
@@ -463,4 +462,136 @@
     font-size: 29px;
     font-weight: 400;
     line-height: 1;
+}
+
+
+/* Shared staff layout */
+
+.rh-staff-body {
+    margin: 0;
+    min-height: 100vh;
+    background: #f7f5f1;
+    color: #25332e;
+}
+
+.rh-dashboard {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+}
+
+.rh-sidebar {
+    width: 250px;
+    min-width: 250px;
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    background: #ffffff;
+    border-right: 1px solid #ebe8e3;
+}
+
+.rh-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.rh-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    text-decoration: none;
+}
+
+.rh-nav-link i {
+    font-size: 17px;
+    width: 20px;
+    text-align: center;
+}
+
+.rh-sidebar-bottom {
+    margin-top: auto;
+}
+
+.rh-profile-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.rh-profile-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.rh-logout-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: 9px;
+    background: #f8ebe6;
+    color: #c65d3d;
+    text-decoration: none;
+}
+
+.rh-logout-btn:hover {
+    background: #c65d3d;
+    color: #fff;
+}
+
+.rh-main {
+    flex: 1;
+    min-width: 0;
+    padding: 35px 40px;
+}
+
+@media (max-width: 850px) {
+    .rh-sidebar {
+        width: 210px;
+        min-width: 210px;
+    }
+
+    .rh-main {
+        padding: 24px 18px;
+    }
+}
+
+.rh-flash-success {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background: #edf7f0;
+    border: 2px solid #4b9166;
+    border-radius: 12px;
+    padding: 18px 22px;
+    margin-bottom: 24px;
+    color: #287449;
+}
+
+.rh-flash-success > i {
+    font-size: 20px;
+    line-height: 1.3;
+    flex-shrink: 0;
+}
+
+.rh-flash-success-content {
+    flex: 1;
+}
+
+.rh-flash-success-content strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.rh-flash-success-content p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
 }

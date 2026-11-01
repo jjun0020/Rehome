@@ -1,4 +1,3 @@
-
 .rh-offer-toolbar {
     display: flex;
     align-items: center;
@@ -250,4 +249,420 @@
 .rh-reject-btn:hover {
     background: #f2d7d2;
     color: #993b33;
+}
+
+
+/* ========================================
+   DONATION OFFER DETAILS PAGE
+   ======================================== */
+
+.rh-offer-view {
+    max-width: 1150px;
+    margin: 0 auto;
+    padding: 8px 0 40px;
+    color: #25332e;
+}
+
+.rh-offer-back {
+    margin-bottom: 28px;
+}
+
+.rh-offer-back a {
+    color: #c65d3d;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.rh-offer-back a:hover {
+    text-decoration: underline;
+}
+
+/* Heading */
+
+.rh-offer-view-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.rh-offer-eyebrow {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.3px;
+    color: #c65d3d;
+    margin-bottom: 10px;
+}
+
+.rh-offer-view-header h1 {
+    font-size: 31px;
+    font-weight: 700;
+    letter-spacing: -0.8px;
+    color: #25332e;
+    margin: 0 0 9px;
+}
+
+.rh-offer-view-header p {
+    color: #87928b;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.rh-offer-reference {
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 15px;
+    background: #f7e7df;
+    color: #b85b3d;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* White detail cards */
+
+.rh-offer-detail-card {
+    background: #fff;
+    border: 1px solid #eeece7;
+    border-radius: 15px;
+    padding: 30px;
+    margin-bottom: 22px;
+    box-shadow: 0 3px 15px rgba(30, 42, 35, 0.035);
+}
+
+.rh-offer-card-heading {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 30px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid #f0eeeb;
+}
+
+.rh-offer-card-icon {
+    width: 43px;
+    height: 43px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: #f8ebe5;
+    color: #c65d3d;
+    border-radius: 11px;
+    font-size: 19px;
+}
+
+.rh-offer-card-heading h2 {
+    font-size: 17px;
+    font-weight: 700;
+    color: #25332e;
+    margin: 0 0 4px;
+}
+
+.rh-offer-card-heading p {
+    font-size: 12px;
+    color: #95a099;
+    margin: 0;
+}
+
+/* Detail fields */
+
+.rh-offer-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 30px 45px;
+}
+
+.rh-offer-detail-field {
+    min-width: 0;
+}
+
+.rh-offer-detail-field > span {
+    display: block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #97a29b;
+    margin-bottom: 10px;
+}
+
+.rh-offer-detail-field strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #25332e;
+    overflow-wrap: anywhere;
+}
+
+.rh-offer-detail-field p {
+    font-size: 13px;
+    line-height: 1.7;
+    color: #44564b;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Delivery status */
+
+.rh-offer-yes,
+.rh-offer-no {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 20px;
+    font-size: 11px !important;
+    font-weight: 600;
+    letter-spacing: normal !important;
+    margin: 0 !important;
+}
+
+.rh-offer-yes {
+    background: #e9f3e8;
+    color: #4f7957;
+}
+
+.rh-offer-no {
+    background: #f8eee5;
+    color: #a96a3f;
+}
+
+/* Collection notes */
+
+.rh-offer-notes {
+    margin-top: 28px;
+    border-top: 1px solid #f0eeeb;
+}
+
+.rh-offer-note-block {
+    padding-top: 24px;
+}
+
+.rh-offer-note-block + .rh-offer-note-block {
+    margin-top: 23px;
+    border-top: 1px solid #f0eeeb;
+}
+
+.rh-offer-note-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    color: #97a29b;
+    margin-bottom: 12px;
+}
+
+.rh-offer-note-label i {
+    font-size: 15px;
+    color: #c65d3d;
+}
+
+.rh-offer-note-block p {
+    font-size: 13px;
+    line-height: 1.8;
+    color: #44564b;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Footer */
+
+.rh-offer-view-footer {
+    padding-top: 12px;
+}
+
+.rh-offer-footer-link {
+    color: #c65d3d;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.rh-offer-footer-link:hover {
+    text-decoration: underline;
+}
+
+/* Responsive */
+
+@media (max-width: 700px) {
+    .rh-offer-view-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .rh-offer-view-header h1 {
+        font-size: 25px;
+    }
+
+    .rh-offer-detail-card {
+        padding: 22px 18px;
+    }
+
+    .rh-offer-detail-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+}
+
+.rh-offer-pagination ul {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0;
+    margin: 0;
+}
+
+.rh-offer-pagination li {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.rh-offer-pagination li::marker {
+    content: "";
+}
+
+/* No search results */
+
+.rh-empty-state {
+    text-align: center;
+    padding: 55px 20px;
+}
+
+.rh-empty-state > i {
+    display: block;
+    font-size: 34px;
+    color: #c65d3d;
+    margin-bottom: 16px;
+}
+
+.rh-empty-state h3 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #25332e;
+    margin: 0 0 10px;
+}
+
+.rh-empty-state p {
+    font-size: 13px;
+    color: #87928b;
+    line-height: 1.7;
+    margin: 0 0 22px;
+}
+
+.rh-empty-state p strong {
+    color: #25332e;
+}
+
+.rh-empty-reset {
+    display: inline-block;
+    padding: 11px 20px;
+    background: #c65d3d;
+    color: white;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.rh-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    background: #ffffff;
+    color: #25332e;
+    border: 1px solid #e5e3de;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.rh-back-btn:hover {
+    background: #f8ebe5;
+    color: #c65d3d;
+    border-color: #c65d3d;
+    text-decoration: none;
+}
+
+.rh-back-btn i {
+    font-size: 15px;
+}
+
+
+/* Item status badges */
+.rh-item-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+/* Submitted - Grey */
+.rh-item-status.status-submitted {
+    background: #f0f1f2;
+    color: #626b75;
+}
+
+/* Under review - Yellow */
+.rh-item-status.status-review {
+    background: #fff1ce;
+    color: #946200;
+}
+
+/* Accepted - Blue */
+.rh-item-status.status-accepted {
+    background: #e5f0fc;
+    color: #3268a0;
+}
+
+/* Available - Green */
+.rh-item-status.status-available {
+    background: #e0f2e6;
+    color: #287449;
+}
+
+/* Rejected - Red */
+.rh-item-status.status-rejected {
+    background: #fbe5e5;
+    color: #ad3c3c;
+}
+
+/* Allocated - Purple */
+.rh-item-status.status-allocated {
+    background: #eee5fa;
+    color: #7149a0;
+}
+
+.rh-index-edit-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    background: #fff0e8;
+    border: 1px solid #e9b8a2;
+    border-radius: 8px;
+    color: #a65033;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.rh-index-edit-btn:hover {
+    background: #fbe2d5;
+    color: #8f412a;
 }
