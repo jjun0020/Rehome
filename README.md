@@ -40,17 +40,6 @@ Password: SecureWord88
 14 Item Image (Jinda)
 
 ## any additional information required by the implementation requirements.
-REQUEST PDF DOWNLOAD
-
-CakePdf configuration is required to be in app_local.php
-'CakePdf' => [
-    'engine' => [
-        'className' => \CakePdf\Pdf\Engine\DompdfEngine::class,
-    ],
-    'orientation' => 'portrait',
-    'margin' => ['top' => 15, 'bottom' => 15, 'left' => 15, 'right' => 15],
-],
-
 EXPIRE ALLOCATION COMMAND
 
 The command checks for allocations with status 'Allocated' and pickup_deadlines that has passed.
