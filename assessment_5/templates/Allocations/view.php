@@ -13,6 +13,9 @@ $this->Html->css('donation-offers', ['block' => true]);
 $requestItem = $allocation->request_item;
 $request = $requestItem?->request;
 $caseworker = $request?->caseworker;
+$staffName = $staff
+    ? trim($staff->first_name . ' ' . $staff->last_name)
+    : 'Not available';
 $agency = $request?->partner_agency;
 
 $status = (string)($allocation->status ?? '');
@@ -75,17 +78,54 @@ $statusClass = match (strtolower($status)) {
 
         <div class="rh-alloc-detail-grid">
 
+
+            <!-- Selected request item -->
             <div class="rh-alloc-detail-field">
-                <span>Item reference</span>
+                <span>Selected Request Item</span>
                 <strong>
-                    RH-<?= str_pad(
-                        (string)$item->item_id,
-                        4,
-                        '0',
-                        STR_PAD_LEFT
+                    <?= h($requestItem?->request_item_id ?? 'Not available') ?>
+                </strong>
+            </div>
+
+            <!-- Confirming staff member -->
+            <div class="rh-alloc-detail-field">
+                <span>Allocated By</span>
+                <strong>
+                    <?= h($staffName) ?>
+                </strong>
+            </div>
+
+            <!-- Fulfilment notes -->
+            <div class="rh-alloc-detail-field">
+                <span>Fulfilment Notes</span>
+                <strong>
+                    <?= nl2br(h(
+                        $allocation->fulfilment_notes ?: 'No notes recorded'
+                    )) ?>
+                </strong>
+            </div>
+
+
+
+            <div class="rh-alloc-detail-field">
+                <span>Furniture Item</span>
+                <strong>
+                    <?= $this->Html->link(
+                        'RH-' . str_pad(
+                            (string)$item->item_id,
+                            4,
+                            '0',
+                            STR_PAD_LEFT
+                        ),
+                        [
+                            'controller' => 'Items',
+                            'action' => 'view',
+                            $item->item_id,
+                        ]
                     ) ?>
                 </strong>
             </div>
+
 
             <div class="rh-alloc-detail-field">
                 <span>Category</span>

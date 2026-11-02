@@ -43,12 +43,91 @@ class ItemsController extends AppController
      * @return \Cake\Http\Response|null|void Renders view
      * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
      */
+
     public function view($id = null)
     {
-        $item = $this->Items->get($id, contain: ['DonationOffers']);
-        $this->set(compact('item'));
         $this->viewBuilder()->setLayout('staff');
+
+        $item = $this->Items->get($id, contain: ['DonationOffers']);
+
+        $requestItems = $this->fetchTable('RequestItems')
+            ->find()
+            ->contain([
+                'Requests' => [
+                    'Caseworkers',
+                    'PartnerAgencies',
+                ],
+            ])
+            ->where(['RequestItems.item_id' => $item->item_id])
+            ->orderBy(['RequestItems.request_item_id' => 'DESC'])
+            ->all();
+
+        // Retrieve allocation history through request items.
+        $allocations = $this->fetchTable('Allocations')
+            ->find()
+            ->matching('RequestItems', function ($q) use ($item) {
+                return $q->where([
+                    'RequestItems.item_id' => $item->item_id,
+                ]);
+            })
+            ->contain([
+                'RequestItems' => [
+                    'Requests' => [
+                        'Caseworkers',
+                        'PartnerAgencies',
+                    ],
+                ],
+            ])
+            ->orderBy(['Allocations.allocated_at' => 'DESC'])
+            ->all();
+
+        // Find the current active allocation.
+        $currentAllocation = null;
+
+        foreach ($allocations as $allocation) {
+            if ($allocation->status === 'Allocated') {
+                $currentAllocation = $allocation;
+                break;
+            }
+        }
+
+        // Retrieve staff names.
+        $staffIds = [];
+
+        if ($item->arrival_confirmed_by !== null) {
+            $staffIds[] = $item->arrival_confirmed_by;
+        }
+
+        foreach ($allocations as $allocation) {
+            if ($allocation->allocated_by !== null) {
+                $staffIds[] = $allocation->allocated_by;
+            }
+        }
+
+        $staffNames = [];
+
+        if (!empty($staffIds)) {
+            $users = $this->fetchTable('Users')
+                ->find()
+                ->where(['Users.user_id IN' => array_unique($staffIds)])
+                ->all();
+
+            foreach ($users as $user) {
+                $staffNames[$user->user_id] = trim(
+                    $user->first_name . ' ' . $user->last_name
+                );
+            }
+        }
+
+        $this->set(compact(
+            'item',
+            'requestItems',
+            'allocations',
+            'currentAllocation',
+            'staffNames'
+        ));
     }
+
 
     /**
      * Add method
