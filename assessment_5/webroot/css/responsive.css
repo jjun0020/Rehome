@@ -1,0 +1,248 @@
+
+/* ==========================================
+   ReHome - Global Responsive Styles
+   ========================================== */
+
+/* 1. Global sizing */
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    min-width: 0;
+    overflow-x: hidden;
+}
+
+img, video, svg {
+    max-width: 100%;
+}
+
+img, video {
+    height: auto;
+}
+
+button, input, select, textarea {
+    font: inherit;
+}
+
+button, a, input, select, textarea {
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* 2. Keyboard accessibility */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+    outline: 3px solid #c45f3d;
+    outline-offset: 3px;
+}
+
+/* 3. Responsive form controls */
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+    max-width: 100%;
+}
+
+textarea {
+    resize: vertical;
+}
+
+/* 4. Responsive tables */
+.table-responsive,
+.rh-detail-items-table-wrap,
+.rh-table-wrap,
+.rh-table-responsive {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* 5. Prevent long content from breaking layouts */
+.rh-detail-card,
+.rh-furniture-card,
+.rh-request-detail-page,
+.rh-catalogue,
+.rh-request-pdf-section {
+    min-width: 0;
+}
+
+.rh-detail-info,
+.rh-detail-context,
+.rh-furniture-content {
+    overflow-wrap: anywhere;
+}
+
+/* ==========================================
+   Tablet - 1024px and below
+   ========================================== */
+
+@media (max-width: 1024px) {
+
+    .rh-furniture-grid {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .rh-request-detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .rh-detail-info-grid {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .rh-filter-grid {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* ==========================================
+   Mobile - 768px and below
+   ========================================== */
+
+@media (max-width: 768px) {
+
+    /* Page containers */
+    .rh-catalogue,
+    .rh-request-detail-page {
+        width: 100%;
+        padding: 20px 16px;
+    }
+
+    /* Page headers */
+    .rh-catalogue-header,
+    .rh-request-detail-header,
+    .rh-results-heading {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+    }
+
+    h1 {
+        overflow-wrap: anywhere;
+    }
+
+    .rh-catalogue-header h1,
+    .rh-request-detail-header h1 {
+        font-size: clamp(24px, 6vw, 32px);
+        line-height: 1.2;
+    }
+
+    /* Cards */
+    .rh-detail-card {
+        padding: 20px 16px;
+    }
+
+    .rh-detail-card-header {
+        gap: 12px;
+    }
+
+    /* Catalogue */
+    .rh-furniture-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .rh-filter-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .rh-filter-submit,
+    .rh-filter-button {
+        width: 100%;
+    }
+
+    /* Request details */
+    .rh-request-detail-grid,
+    .rh-detail-info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    /* PDF download section */
+    .rh-request-pdf-section {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 16px;
+    }
+
+    .rh-request-pdf-btn {
+        width: 100%;
+    }
+
+    /* Form layouts */
+    .row {
+        min-width: 0;
+    }
+
+    .row > [class*="col-"] {
+        min-width: 0;
+    }
+
+    /* Tables */
+    .rh-detail-items-table {
+        min-width: 620px;
+    }
+
+    /* Buttons */
+    .rh-catalogue-header-actions {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+}
+
+/* ==========================================
+   Small mobile - 480px and below
+   ========================================== */
+
+@media (max-width: 480px) {
+
+    .rh-catalogue,
+    .rh-request-detail-page {
+        padding: 16px 12px;
+    }
+
+    .rh-detail-card {
+        padding: 16px 12px;
+    }
+
+    .rh-detail-card-header h2 {
+        font-size: 18px;
+    }
+
+    .rh-detail-info strong {
+        overflow-wrap: anywhere;
+    }
+
+    .rh-furniture-actions {
+        width: 100%;
+    }
+
+    .rh-add-cart-button {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .rh-request-pdf-info {
+        align-items: flex-start;
+    }
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}

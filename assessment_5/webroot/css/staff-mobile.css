@@ -1,0 +1,296 @@
+
+/* ==========================================
+   ReHome Staff - Mobile Navigation
+   ========================================== */
+
+/* Hide mobile-only elements on desktop */
+.rh-mobile-header,
+.rh-sidebar-close,
+.rh-sidebar-overlay,
+.rh-mobile-logout-btn {
+    display: none;
+}
+
+/* Tablet and mobile */
+@media (max-width: 1024px) {
+
+    .rh-staff-body {
+        margin: 0;
+        min-width: 0;
+        overflow-x: hidden;
+    }
+
+    /* Mobile header */
+    .rh-mobile-header {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+
+        min-height: 68px;
+        padding: 12px 20px;
+
+        background: #b66b50;
+        color: #ffffff;
+    }
+
+    /* Menu button */
+    .rh-mobile-menu-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        position: absolute;
+        left: 20px;
+
+        width: 44px;
+        height: 44px;
+
+        padding: 0;
+        border: 0;
+        border-radius: 10px;
+
+        background: rgba(255, 255, 255, 0.12);
+        color: #ffffff;
+
+        font-size: 25px;
+        cursor: pointer;
+    }
+
+    .rh-mobile-brand {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+
+        color: #ffffff;
+        font-size: 20px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .rh-mobile-brand-icon {
+        font-size: 26px;
+    }
+
+    /* Mobile logout button */
+    .rh-mobile-logout-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        position: absolute;
+        right: 20px;
+
+        width: 44px;
+        height: 44px;
+
+        border-radius: 10px;
+
+        background: rgba(255, 255, 255, 0.12);
+        color: #ffffff;
+
+        font-size: 21px;
+        text-decoration: none;
+    }
+
+    .rh-mobile-logout-btn:hover {
+        background: rgba(255, 255, 255, 0.2);
+        color: #ffffff;
+    }
+
+    /* Dashboard */
+    .rh-dashboard {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        min-height: calc(100vh - 68px);
+    }
+
+    /* Sliding sidebar */
+    .rh-dashboard .rh-sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+
+        width: min(300px, 85vw);
+        height: 100vh;
+        height: 100dvh;
+
+        margin: 0;
+        z-index: 1200;
+
+        overflow-x: hidden;
+        overflow-y: auto;
+
+        transform: translateX(-105%);
+        visibility: hidden;
+        pointer-events: none;
+
+        transition:
+            transform 0.25s ease,
+            visibility 0.25s ease;
+    }
+
+    .rh-dashboard .rh-sidebar.rh-sidebar-open {
+        transform: translateX(0);
+        visibility: visible;
+        pointer-events: auto;
+    }
+
+    /* Sidebar close button */
+    .rh-sidebar-close {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        position: absolute;
+        top: 16px;
+        right: 14px;
+        z-index: 2;
+
+        width: 38px;
+        height: 38px;
+
+        padding: 0;
+        border: 0;
+        border-radius: 9px;
+
+        background: rgba(255, 255, 255, 0.12);
+        color: #ffffff;
+
+        font-size: 18px;
+        cursor: pointer;
+    }
+
+    /* Overlay */
+    .rh-sidebar-overlay {
+        display: block;
+
+        position: fixed;
+        inset: 0;
+        z-index: 1100;
+
+        background: rgba(0, 0, 0, 0.5);
+
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+
+        transition:
+            opacity 0.25s ease,
+            visibility 0.25s ease;
+    }
+
+    .rh-sidebar-overlay.rh-overlay-visible {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
+
+    body.rh-menu-open {
+        overflow: hidden;
+    }
+
+    /* Main content */
+    .rh-dashboard .rh-main {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+
+        margin: 0;
+        margin-left: 0;
+
+        padding: 24px 20px;
+        overflow-x: clip;
+    }
+
+    .rh-main > * {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    /* Sidebar links */
+    .rh-sidebar .rh-nav {
+        width: 100%;
+    }
+
+    .rh-sidebar .rh-nav-link {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    /* Profile */
+    .rh-sidebar-bottom {
+        width: 100%;
+    }
+
+    .rh-profile-card {
+        max-width: 100%;
+        min-width: 0;
+    }
+
+    .rh-profile-info {
+        min-width: 0;
+    }
+
+    .rh-profile-name {
+        overflow-wrap: anywhere;
+    }
+
+    /* Keyboard focus */
+    .rh-mobile-menu-btn:focus-visible,
+    .rh-mobile-logout-btn:focus-visible,
+    .rh-sidebar-close:focus-visible {
+        outline: 3px solid #e9a58b;
+        outline-offset: 3px;
+    }
+}
+
+/* Small phones */
+@media (max-width: 480px) {
+
+    .rh-mobile-header {
+        min-height: 62px;
+        padding: 10px 14px;
+    }
+
+    .rh-mobile-menu-btn {
+        left: 14px;
+    }
+
+    .rh-mobile-logout-btn {
+        right: 14px;
+    }
+
+    .rh-mobile-brand {
+        font-size: 18px;
+    }
+
+    .rh-mobile-brand-icon {
+        font-size: 23px;
+    }
+
+    .rh-dashboard .rh-main {
+        padding: 18px 12px;
+    }
+
+    .rh-dashboard .rh-sidebar {
+        width: min(290px, 88vw);
+    }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    .rh-dashboard .rh-sidebar,
+    .rh-sidebar-overlay {
+        transition: none;
+    }
+}
+
+

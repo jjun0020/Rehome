@@ -1,0 +1,352 @@
+.rh-mobile-header,
+.rh-sidebar-close,
+.rh-sidebar-overlay {
+    display: none;
+}
+
+@media (max-width: 1024px) {
+
+    .rh-staff-body {
+        margin: 0;
+        min-width: 0;
+        overflow-x: hidden;
+    }
+
+    /* Mobile header */
+    .rh-mobile-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+
+        min-height: 68px;
+        padding: 12px 20px;
+
+        background: #20352d;
+        color: #ffffff;
+    }
+
+    .rh-mobile-header {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+
+        min-height: 68px;
+        padding: 12px 20px;
+
+        background: #b66b50;
+        color: #ffffff;
+    }
+
+    .rh-mobile-menu-btn {
+        position: absolute;
+        left: 20px;
+    }
+
+    .rh-mobile-brand {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+
+        font-size: 20px;
+        font-weight: 700;
+        color: #ffffff;
+    }
+
+    .rh-mobile-brand-icon {
+        font-size: 26px;
+    }
+
+    .rh-mobile-role {
+        color: #d4e0d7;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    /* Dashboard */
+    .rh-dashboard {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        min-height: calc(100vh - 68px);
+    }
+
+    /* Sliding sidebar */
+    .rh-dashboard .rh-sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+
+        width: min(300px, 85vw);
+        height: 100vh;
+        height: 100dvh;
+        max-height: 100dvh;
+
+        margin: 0;
+        z-index: 1200;
+
+        overflow-x: hidden;
+        overflow-y: auto;
+
+        transform: translateX(-105%);
+        visibility: hidden;
+        pointer-events: none;
+
+        transition:
+            transform 0.25s ease,
+            visibility 0.25s ease;
+    }
+
+    /* Open sidebar */
+    .rh-dashboard .rh-sidebar.rh-sidebar-open {
+        transform: translateX(0);
+        visibility: visible;
+        pointer-events: auto;
+    }
+
+    /* Close button */
+    .rh-sidebar-close {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        position: absolute;
+        top: 16px;
+        right: 14px;
+        z-index: 2;
+
+        width: 38px;
+        height: 38px;
+
+        padding: 0;
+        border: 0;
+        border-radius: 9px;
+
+        background: rgba(255, 255, 255, 0.12);
+        color: #ffffff;
+
+        font-size: 18px;
+        cursor: pointer;
+    }
+
+    .rh-sidebar-close:hover {
+        background: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Dark overlay */
+    .rh-sidebar-overlay {
+        display: block;
+
+        position: fixed;
+        inset: 0;
+        z-index: 1100;
+
+        background: rgba(0, 0, 0, 0.5);
+
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+
+        transition:
+            opacity 0.25s ease,
+            visibility 0.25s ease;
+    }
+
+    .rh-sidebar-overlay.rh-overlay-visible {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
+
+    /* Prevent page scrolling when menu is open */
+    body.rh-menu-open {
+        overflow: hidden;
+    }
+
+    /* Main content */
+    .rh-dashboard .rh-main {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+
+        margin: 0;
+        margin-left: 0;
+
+        padding: 24px 20px;
+
+        overflow-x: clip;
+    }
+
+    /* Prevent child elements from stretching the page */
+    .rh-main > * {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    /* Sidebar navigation */
+    .rh-sidebar .rh-nav {
+        width: 100%;
+    }
+
+    .rh-sidebar .rh-nav-link {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    /* Sidebar profile */
+    .rh-sidebar-bottom {
+        width: 100%;
+    }
+
+    .rh-profile-card {
+        max-width: 100%;
+        min-width: 0;
+    }
+
+    .rh-profile-info {
+        min-width: 0;
+    }
+
+    .rh-profile-name {
+        overflow-wrap: anywhere;
+    }
+
+    /* Keyboard accessibility */
+    .rh-mobile-menu-btn:focus-visible,
+    .rh-sidebar-close:focus-visible {
+        outline: 3px solid #e9a58b;
+        outline-offset: 3px;
+    }
+}
+
+
+@media (max-width: 480px) {
+
+    .rh-mobile-header {
+        padding: 10px 14px;
+        min-height: 62px;
+    }
+
+    .rh-mobile-brand {
+        font-size: 18px;
+    }
+
+    .rh-mobile-brand-icon {
+        font-size: 23px;
+    }
+
+    .rh-mobile-role {
+        font-size: 11px;
+    }
+
+    .rh-dashboard .rh-main {
+        padding: 18px 12px;
+    }
+
+    .rh-dashboard .rh-sidebar {
+        width: min(290px, 88vw);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .rh-dashboard .rh-sidebar,
+    .rh-sidebar-overlay {
+        transition: none;
+    }
+}
+
+.rh-mobile-logout-btn {
+    position: absolute;
+    right: 20px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    font-size: 21px;
+    text-decoration: none;
+}
+
+.rh-mobile-logout-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+}
+
+.rh-mobile-logout-btn:focus-visible {
+    outline: 3px solid #e9a58b;
+    outline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+    .rh-mobile-logout-btn {
+        right: 14px;
+    }
+}
+
+/* Fix Caseworker mobile hamburger button */
+@media (max-width: 1024px) {
+
+    .rh-mobile-header .rh-mobile-menu-btn {
+        position: absolute;
+        left: 20px;
+
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        min-height: 44px;
+
+        padding: 0;
+        margin: 0;
+
+        background: rgba(255, 255, 255, 0.12);
+        color: #ffffff;
+
+        border: none;
+        border-radius: 10px;
+        box-shadow: none;
+        outline: none;
+
+        font-size: 25px;
+        line-height: 1;
+        cursor: pointer;
+        appearance: none;
+    }
+
+    .rh-mobile-header .rh-mobile-menu-btn:hover {
+        background: rgba(255, 255, 255, 0.2);
+        color: #ffffff;
+    }
+
+    .rh-mobile-header .rh-mobile-menu-btn:focus-visible {
+        outline: 3px solid #e9a58b;
+        outline-offset: 3px;
+    }
+}
+
+@media (max-width: 480px) {
+    .rh-mobile-header .rh-mobile-menu-btn {
+        left: 14px;
+    }
+}

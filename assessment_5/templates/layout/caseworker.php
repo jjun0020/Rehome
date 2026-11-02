@@ -1,7 +1,7 @@
 
 <?php
 /**
- * Shared ReHome caseworker layout
+ * Shared ReHome Caseworker Layout
  *
  * @var \App\View\AppView $this
  */
@@ -14,13 +14,13 @@ $lastName = (string)($identity?->get('last_name') ?? '');
 $fullName = trim($firstName . ' ' . $lastName);
 
 $initials = strtoupper(
-    substr($firstName, 0, 1) . substr($lastName, 0, 1)
+    substr($firstName, 0, 1) .
+    substr($lastName, 0, 1)
 );
 
 $controller = $this->getRequest()->getParam('controller');
 $action = $this->getRequest()->getParam('action');
 
-// Caseworker navigation
 $navItems = [
     [
         'label' => 'Browse furniture',
@@ -46,7 +46,10 @@ $navItems = [
 <head>
     <?= $this->Html->charset() ?>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1"
+    >
 
     <title>
         <?= h($this->fetch('title') ?: 'ReHome Caseworker') ?> | ReHome
@@ -66,14 +69,81 @@ $navItems = [
     <!-- Page-specific styles -->
     <?= $this->fetch('css') ?>
 
+    <!-- Global responsive styles -->
+    <?= $this->Html->css('responsive') ?>
+
+    <!-- Caseworker mobile navigation -->
+    <?= $this->Html->css('caseworker-mobile') ?>
 </head>
 
 <body class="rh-staff-body">
 
+<!-- Mobile header -->
+
+<header class="rh-mobile-header">
+
+    <!-- Open sidebar -->
+    <button
+        type="button"
+        class="rh-mobile-menu-btn"
+        id="rhMenuOpen"
+        aria-label="Open navigation menu"
+        aria-controls="rhCaseworkerSidebar"
+        aria-expanded="false"
+    >
+        <i class="bi bi-list" aria-hidden="true"></i>
+    </button>
+
+    <!-- ReHome branding -->
+    <div class="rh-mobile-brand">
+        <span class="rh-mobile-brand-icon" aria-hidden="true">♧</span>
+        <span>ReHome</span>
+    </div>
+
+    <!-- Mobile logout -->
+    <?= $this->Html->link(
+        '<i class="bi bi-box-arrow-right" aria-hidden="true"></i>',
+        [
+            'controller' => 'Users',
+            'action' => 'logout',
+        ],
+        [
+            'escape' => false,
+            'class' => 'rh-mobile-logout-btn',
+            'title' => 'Log out',
+            'aria-label' => 'Log out',
+            'confirm' => 'Are you sure you want to log out?',
+        ]
+    ) ?>
+
+</header>
+
+
+<!-- Mobile overlay -->
+<div
+    class="rh-sidebar-overlay"
+    id="rhSidebarOverlay"
+    aria-hidden="true"
+></div>
+
 <div class="rh-dashboard">
 
     <!-- Sidebar -->
-    <aside class="rh-sidebar">
+    <aside
+        class="rh-sidebar"
+        id="rhCaseworkerSidebar"
+        aria-label="Caseworker sidebar"
+    >
+
+        <!-- Mobile close button -->
+        <button
+            type="button"
+            class="rh-sidebar-close"
+            id="rhMenuClose"
+            aria-label="Close navigation menu"
+        >
+            <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
 
         <!-- ReHome branding -->
         <div class="rh-brand">
@@ -100,7 +170,8 @@ $navItems = [
             <?php foreach ($navItems as $nav): ?>
 
                 <?= $this->Html->link(
-                    '<i class="bi ' . h($nav['icon']) . '"></i>' .
+                    '<i class="bi ' . h($nav['icon']) .
+                    '" aria-hidden="true"></i>' .
                     '<span>' . h($nav['label']) . '</span>',
                     [
                         'controller' => $nav['controller'],
@@ -110,6 +181,9 @@ $navItems = [
                         'escape' => false,
                         'class' => 'rh-nav-link' .
                             ($nav['active'] ? ' active' : ''),
+                        'aria-current' => $nav['active']
+                            ? 'page'
+                            : null,
                     ]
                 ) ?>
 
@@ -123,7 +197,7 @@ $navItems = [
             <div class="rh-profile-card">
 
                 <!-- Profile initials -->
-                <div class="rh-profile-avatar">
+                <div class="rh-profile-avatar" aria-hidden="true">
                     <?= h($initials ?: 'C') ?>
                 </div>
 
@@ -140,9 +214,9 @@ $navItems = [
 
                 </div>
 
-                <!-- Logout button -->
+                <!-- Logout -->
                 <?= $this->Html->link(
-                    '<i class="bi bi-box-arrow-right"></i>',
+                    '<i class="bi bi-box-arrow-right" aria-hidden="true"></i>',
                     [
                         'controller' => 'Users',
                         'action' => 'logout',
@@ -162,7 +236,7 @@ $navItems = [
     </aside>
 
     <!-- Main page content -->
-    <main class="rh-main">
+    <main class="rh-main" id="rhMainContent">
 
         <?= $this->Flash->render() ?>
 
@@ -174,6 +248,134 @@ $navItems = [
 
 <!-- Page-specific JavaScript -->
 <?= $this->fetch('script') ?>
+
+<!-- Responsive sidebar JavaScript -->
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const openBtn = document.getElementById('rhMenuOpen');
+        const closeBtn = document.getElementById('rhMenuClose');
+        const sidebar = document.getElementById('rhCaseworkerSidebar');
+        const overlay = document.getElementById('rhSidebarOverlay');
+        const main = document.getElementById('rhMainContent');
+
+        const mobileQuery = window.matchMedia('(max-width: 1024px)');
+
+        if (!openBtn || !closeBtn || !sidebar || !overlay) {
+            return;
+        }
+
+        let lastFocusedElement = null;
+
+        function isOpen() {
+            return sidebar.classList.contains('rh-sidebar-open');
+        }
+
+        function updateAccessibility() {
+            const mobile = mobileQuery.matches;
+            const open = isOpen();
+
+            sidebar.inert = mobile && !open;
+            openBtn.setAttribute('aria-expanded', String(open));
+
+            if (main) {
+                main.inert = mobile && open;
+            }
+        }
+
+        function openMenu() {
+            if (!mobileQuery.matches) return;
+
+            lastFocusedElement = document.activeElement;
+
+            sidebar.classList.add('rh-sidebar-open');
+            overlay.classList.add('rh-overlay-visible');
+            document.body.classList.add('rh-menu-open');
+
+            updateAccessibility();
+            closeBtn.focus();
+        }
+
+        function closeMenu(restoreFocus = true) {
+            sidebar.classList.remove('rh-sidebar-open');
+            overlay.classList.remove('rh-overlay-visible');
+            document.body.classList.remove('rh-menu-open');
+
+            updateAccessibility();
+
+            if (
+                restoreFocus &&
+                mobileQuery.matches &&
+                lastFocusedElement
+            ) {
+                lastFocusedElement.focus();
+            }
+        }
+
+        openBtn.addEventListener('click', openMenu);
+
+        closeBtn.addEventListener('click', function () {
+            closeMenu();
+        });
+
+        overlay.addEventListener('click', function () {
+            closeMenu();
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (!isOpen()) return;
+
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                closeMenu();
+                return;
+            }
+
+            if (event.key !== 'Tab') return;
+
+            const focusable = Array.from(
+                sidebar.querySelectorAll(
+                    'a[href], button:not([disabled]), ' +
+                    '[tabindex]:not([tabindex="-1"])'
+                )
+            ).filter(element => element.getClientRects().length > 0);
+
+            if (!focusable.length) return;
+
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+
+            if (
+                event.shiftKey &&
+                document.activeElement === first
+            ) {
+                event.preventDefault();
+                last.focus();
+            } else if (
+                !event.shiftKey &&
+                document.activeElement === last
+            ) {
+                event.preventDefault();
+                first.focus();
+            }
+        });
+
+        // Close mobile menu when navigating
+        sidebar.querySelectorAll('a[href]').forEach(function (link) {
+            link.addEventListener('click', function () {
+                if (mobileQuery.matches) {
+                    closeMenu(false);
+                }
+            });
+        });
+
+        // Reset menu when switching between desktop and mobile
+        mobileQuery.addEventListener('change', function () {
+            closeMenu(false);
+        });
+
+        updateAccessibility();
+    });
+</script>
 
 </body>
 </html>
