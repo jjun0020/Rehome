@@ -19,8 +19,67 @@ class ItemsController extends AppController
     {
         $this->viewBuilder()->setLayout('staff');
 
+        $statusOptions = [
+            'Available' => 'Available',
+            'Allocated' => 'Allocated',
+            'Collected' => 'Collected',
+            'Unavailable' => 'Unavailable',
+        ];
+
+        $status = $this->request->getQuery('status');
+        $itemType = $this->request->getQuery('item_type');
+        $condition = $this->request->getQuery('condition');
+        $category = $this->request->getQuery('category');
+
         $query = $this->Items->find()
             ->contain(['DonationOffers'])
+            ->where([
+                'Items.status IN' => array_keys($statusOptions),
+            ])
+            ->orderBy(['Items.item_id' => 'ASC']);
+
+        if (!empty($status) && array_key_exists($status, $statusOptions)) {
+            $query->where(['Items.status' => $status]);
+        }
+        if (!empty($itemType)) {
+            $query->where(['Items.item_type' => $itemType]);
+        }
+        if (!empty($condition)) {
+            $query->where(['Items.condition' => $condition]);
+        }
+        if (!empty($category)) {
+            $query->where(['Items.category' => $category]);
+        }
+
+        $itemTypes = $this->distinctValues('item_type');
+        $conditions = $this->distinctValues('condition');
+        $categories = $this->distinctValues('category');
+
+        $items = $this->paginate($query);
+
+        $this->set(compact(
+            'items',
+            'status', 'itemType', 'condition', 'category',
+            'statusOptions', 'itemTypes', 'conditions', 'categories'
+        ));
+    }
+
+    /**
+     * Distinct non-empty values for one column, restricted to the statuses
+     * this page shows, so the dropdowns never offer an empty result.
+     */
+    protected function distinctValues(string $column): array
+    {
+        $allowed = ['status', 'item_type', 'condition', 'category'];
+
+        if (!in_array($column, $allowed, true)) {
+            throw new \InvalidArgumentException(
+                sprintf('Cannot build a filter list for "%s".', $column)
+            );
+        }
+
+        return $this->Items->find()
+            ->select(["Items.$column"])
             ->where([
                 'Items.status IN' => [
                     'Available',
@@ -28,12 +87,14 @@ class ItemsController extends AppController
                     'Collected',
                     'Unavailable',
                 ],
+                "Items.$column IS NOT" => null,
+                "Items.$column !=" => '',
             ])
-            ->orderBy(['Items.item_id' => 'ASC']);
-
-        $items = $this->paginate($query);
-
-        $this->set(compact('items'));
+            ->distinct()
+            ->orderBy(["Items.$column" => 'ASC'])
+            ->all()
+            ->extract($column)
+            ->toList();
     }
 
     /**

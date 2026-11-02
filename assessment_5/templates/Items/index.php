@@ -9,6 +9,19 @@
 
 $this->assign('title', 'Items Management');
 $this->Html->css('staff-items', ['block' => true]);
+
+$status = $status ?? '';
+$itemType = $itemType ?? '';
+$condition = $condition ?? '';
+$category = $category ?? '';
+$statusOptions = $statusOptions ?? [];
+$itemTypes = $itemTypes ?? [];
+$conditions = $conditions ?? [];
+$categories = $categories ?? [];
+
+$typeOptions = array_combine($itemTypes, $itemTypes);
+$conditionOptions = array_combine($conditions, $conditions);
+$categoryOptions = array_combine($categories, $categories);
 ?>
 
 <div class="rh-items-page">
@@ -24,6 +37,100 @@ $this->Html->css('staff-items', ['block' => true]);
             </p>
         </div>
     </header>
+
+    <!-- Filter -->
+    <section class="rh-catalogue-filters">
+
+        <div class="rh-filter-heading">
+            <div>
+                <h2>
+                    <i class="bi bi-sliders"></i>
+                    Filter items
+                </h2>
+
+                <p>Narrow the list by status, type, condition or category.</p>
+            </div>
+        </div>
+
+        <?= $this->Form->create(null, [
+            'type' => 'get',
+            'class' => 'rh-filter-form'
+        ]) ?>
+
+        <div class="rh-filter-grid">
+
+            <div class="rh-filter-field">
+                <label for="status">Status</label>
+
+                <?= $this->Form->select(
+                    'status',
+                    $statusOptions,
+                    [
+                        'id' => 'status',
+                        'empty' => 'All statuses',
+                        'value' => $status
+                    ]
+                ) ?>
+            </div>
+
+            <div class="rh-filter-field">
+                <label for="item-type">Item type</label>
+
+                <?= $this->Form->select(
+                    'item_type',
+                    $typeOptions,
+                    [
+                        'id' => 'item-type',
+                        'empty' => 'All item types',
+                        'value' => $itemType
+                    ]
+                ) ?>
+            </div>
+
+            <div class="rh-filter-field">
+                <label for="condition">Condition</label>
+
+                <?= $this->Form->select(
+                    'condition',
+                    $conditionOptions,
+                    [
+                        'id' => 'condition',
+                        'empty' => 'All conditions',
+                        'value' => $condition
+                    ]
+                ) ?>
+            </div>
+
+            <div class="rh-filter-field">
+                <label for="category">Category</label>
+
+                <?= $this->Form->select(
+                    'category',
+                    $categoryOptions,
+                    [
+                        'id' => 'category',
+                        'empty' => 'All categories',
+                        'value' => $category
+                    ]
+                ) ?>
+            </div>
+
+            <div class="rh-filter-submit">
+                <?= $this->Form->button(
+                    '<i class="bi bi-search"></i> Apply filters',
+                    [
+                        'type' => 'submit',
+                        'class' => 'rh-filter-button',
+                        'escapeTitle' => false
+                    ]
+                ) ?>
+            </div>
+
+        </div>
+
+        <?= $this->Form->end() ?>
+
+    </section>
 
     <!-- Main card -->
     <section class="rh-items-card">
