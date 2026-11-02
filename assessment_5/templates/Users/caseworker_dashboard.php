@@ -326,20 +326,24 @@ $displayName = trim(
 
         </div>
 
+
         <!-- Pagination -->
         <div class="rh-catalogue-pagination">
-            <?= $this->Paginator->prev(
-                '< Previous',
-                ['class' => 'rh-page-link']
-            ) ?>
+            <ul class="rh-pagination-list">
+                <?= $this->Paginator->prev(
+                    '‹ Previous',
+                    ['class' => 'rh-page-link']
+                ) ?>
 
-            <?= $this->Paginator->numbers() ?>
+                <?= $this->Paginator->numbers() ?>
 
-            <?= $this->Paginator->next(
-                'Next >',
-                ['class' => 'rh-page-link']
-            ) ?>
+                <?= $this->Paginator->next(
+                    'Next ›',
+                    ['class' => 'rh-page-link']
+                ) ?>
+            </ul>
         </div>
+
 
     <?php endif; ?>
 

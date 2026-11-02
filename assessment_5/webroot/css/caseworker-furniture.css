@@ -501,3 +501,31 @@
         padding: 18px;
     }
 }
+
+
+/* Fix pagination bullet points */
+.rh-pagination-list {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.rh-pagination-list li {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.rh-pagination-list li::marker {
+    content: "";
+}
+
+.rh-pagination-list li::before,
+.rh-pagination-list li::after {
+    content: none;
+}

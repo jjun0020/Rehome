@@ -670,3 +670,34 @@
     border-radius: 8px;
     margin: 18px 0;
 }
+
+.rh-offer-back {
+    margin-bottom: 24px;
+}
+
+.rh-item-back-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 11px 18px;
+    background-color: #ffffff;
+    color: #c65d3d;
+    border: 1px solid #e5d8cf;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.rh-item-back-btn:hover {
+    background-color: #c65d3d;
+    color: #ffffff;
+    border-color: #c65d3d;
+    text-decoration: none;
+}
+
+.rh-item-back-btn i {
+    font-size: 15px;
+}
