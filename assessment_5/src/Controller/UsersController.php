@@ -194,7 +194,7 @@ class UsersController extends AppController
 
     /**
      * Reject user's login attempt.
-     * Display user friendly error message.
+     * 
      */
     private function rejectLogin()
     {

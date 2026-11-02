@@ -206,7 +206,7 @@ class AllocationsController extends AppController
         $items = $this->fetchTable('Items'); // Items table
         $allocations = $this->fetchTable('Allocations'); // Allocations table
 
-        // the claim is the
+        // claim is the winning request
         $claim = $requestItems->get($requestItemId, contain: ['Requests']);
         $conn = $requestItems->getConnection();
 

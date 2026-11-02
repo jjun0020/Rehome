@@ -26,7 +26,7 @@ class RequestsController extends AppController
         if ($user->role !== 'Caseworker' || $user->account_status !== 'Active'){
             throw new \Cake\Http\Exception\ForbiddenException(__('Caseworker access only.'));
         }
-        // If user has no partner_agency, reload it with the association.
+
         return $this->fetchTable('Users')->get(
             $user->user_id,
             contain: ['PartnerAgency']

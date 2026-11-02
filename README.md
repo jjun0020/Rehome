@@ -18,9 +18,10 @@ assessment_5/schema.sql
 ## working login credentials for at least one account of every required user type;
 Staff Email: emma.wilson@example.com
 Password: welcome123
-
-CaseWorker Email: sarah.jenkins@example.com
+CaseWorker Email 1: sarah.jenkins@example.com
 Password: welcome123
+CaseWorker Email 2: mark.wood@example.com
+Password: SecureWord88
 
 ## the group's Work Breakdown Agreement
 01 Data and relationships (Jinda)
@@ -33,7 +34,7 @@ Password: welcome123
 08 Search and filtering (Miko)
 09 Detail Page (Miko & Jinda)
 10 Dashboard (Jinda)
-11 Validation, workflow rules, and data integrity (jinda)
+11 Validation, workflow rules, and data integrity (Jinda)
 12 Privacy and secure handling of information (Miko)
 13 User experience, relationship controls, and accessibility (Jinda)
 14 Item Image (Jinda)
@@ -54,11 +55,16 @@ RUNNING THE COMMAND
 In project root, enter command in terminal: bin/cake expire_allocation
 
 ## AI usage statement of each team member
-Miko - I acknowledge that AI was used to help with:
-    - 6 Generate PDF: create generatepdf() and debug errors regarding folder paths.
+Miko (Tool Used: EcoGPT) - I acknowledge that AI was used to help with:
+    - 6 Generate PDF: explain how CakePdf works and debug errors regarding folder paths.
     - 7.2 Expiracy command: explain the steps to create the command and how to test it.
     READ.ME instructions for the command was written based on our own understanding.
-Jinda - I acknowledge that AI was used to help with:
+    - 8 Filter: Making values featured in filter based off of query table instead of full table.
+    ('Available' status Items instead of all Items)
+Jinda (Tool Used: ChatGPT) - I acknowledge that AI was used to help with:
     - Creating the UI to match our A4 prototype.
+    - 1 Generating data for schema.
     - 4 DonationOffer Controller: resolve errors.
+    - 5 Item-level donation review and inventory management: 3rd party opinion when discussing
+    confusion regarding the Item and Request Item statuses.
     - 9 Detail pages for PartnerAgency and User controller: resolve errors.
