@@ -470,38 +470,63 @@ class ItemsController extends AppController
     }
 
 
+
     public function image($id = null)
     {
         $this->request->allowMethod(['get']);
 
+        // Check the logged-in user
         $identity = $this->request->getAttribute('identity');
 
         if (
             $identity === null ||
-            $identity->get('role') !== 'Staff' ||
+            !in_array(
+                $identity->get('role'),
+                ['Staff', 'Caseworker'],
+                true
+            ) ||
             $identity->get('account_status') !== 'Active'
         ) {
             throw new \Cake\Http\Exception\ForbiddenException(
-                'Staff access required.'
+                'You do not have permission to view this image.'
             );
         }
 
-        $item = $this->fetchTable('Items')->get($id);
+        // Retrieve the item
+        $item = $this->Items->get($id);
 
+        // Caseworkers may only see images of available items
+        if (
+            $identity->get('role') === 'Caseworker' &&
+            $item->status !== 'Available'
+        ) {
+            throw new \Cake\Http\Exception\NotFoundException(
+                'Image not available.'
+            );
+        }
+
+        // Check whether the item has an image
         if (empty($item->image)) {
             throw new \Cake\Http\Exception\NotFoundException(
                 'Image not found.'
             );
         }
 
-        $storedPath = str_replace('\\', '/', (string)$item->image);
+        // Normalise the stored image path
+        $storedPath = str_replace(
+            '\\',
+            '/',
+            (string)$item->image
+        );
 
-        // Support only the two known storage locations.
+        // Determine the correct storage location
         if (preg_match(
             '~^donation-images/([a-zA-Z0-9._-]+)$~',
             $storedPath,
             $matches
         )) {
+
+            // Images stored outside webroot
             $path = ROOT . DS . 'storage' . DS .
                 'donation-images' . DS . $matches[1];
 
@@ -510,16 +535,19 @@ class ItemsController extends AppController
             $storedPath,
             $matches
         )) {
-            // Legacy demo image location
+
+            // Legacy images stored inside webroot
             $path = WWW_ROOT . 'uploads' . DS .
                 'items' . DS . $matches[1];
 
         } else {
+
             throw new \Cake\Http\Exception\NotFoundException(
                 'Unknown image location.'
             );
         }
 
+        // Verify that the file exists in the expected directory
         $base = realpath(dirname($path));
         $realPath = realpath($path);
 
@@ -534,25 +562,40 @@ class ItemsController extends AppController
             );
         }
 
-        $mime = (new \finfo(FILEINFO_MIME_TYPE))->file($realPath);
+        // Detect the actual image format
+        $mime = (new \finfo(FILEINFO_MIME_TYPE))
+            ->file($realPath);
 
+        // Only allow supported image formats
         if (!in_array($mime, [
             'image/jpeg',
             'image/png',
             'image/webp',
         ], true)) {
+
             throw new \Cake\Http\Exception\NotFoundException(
                 'Unsupported image format.'
             );
         }
 
+        // Return the image to the browser
         return $this->response
             ->withType($mime)
-            ->withHeader('X-Content-Type-Options', 'nosniff')
-            ->withHeader('Cache-Control', 'private, no-store')
-            ->withHeader('Content-Disposition', 'inline')
+            ->withHeader(
+                'X-Content-Type-Options',
+                'nosniff'
+            )
+            ->withHeader(
+                'Cache-Control',
+                'private, no-store'
+            )
+            ->withHeader(
+                'Content-Disposition',
+                'inline'
+            )
             ->withFile($realPath);
     }
+
 
 
     public function startReview($id = null)
