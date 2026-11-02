@@ -17,6 +17,7 @@ class AllocationsController extends AppController
      */
     public function index()
     {
+        $this->viewBuilder()->setLayout('staff');
         $query = $this->Allocations->find()
             ->contain(['RequestItems']);
         $allocations = $this->paginate($query);
@@ -121,6 +122,6 @@ class AllocationsController extends AppController
     }
 
     /**
-     * 
+     *
      */
 }

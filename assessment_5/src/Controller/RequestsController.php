@@ -12,7 +12,7 @@ class RequestsController extends AppController
 {
     /**
      * Return current caseworker user identity.
-     * 
+     *
      */
     protected function currentCaseworker(): \App\Model\Entity\User
     {
@@ -43,6 +43,7 @@ class RequestsController extends AppController
     public function index($requestId = null)
     {
         $caseworker = $this->currentCaseworker();
+        $this->viewBuilder()->setLayout('caseworker');
 
         if ($requestId === null) {
             $query = $this->fetchTable('Requests')->find()
@@ -75,6 +76,7 @@ class RequestsController extends AppController
     public function view($id = null)
     {
         $caseworker = $this->currentCaseworker();
+        $this->viewBuilder()->setLayout('caseworker');
 
         // Query to get details for specific request id.
         $request = $this->fetchTable('Requests')->find()
@@ -98,7 +100,7 @@ class RequestsController extends AppController
      * Add method
      * Add request to table when form is submitted.
      * Set request status to submitted.
-     * 
+     *
      */
     public function add()
     {

@@ -30,6 +30,7 @@ class RequestItemsController extends AppController
      */
     public function view()
     {
+        $this->viewBuilder()->setLayout('staff');
         // Fetch Items table for query
         $items = $this->fetchTable('Items')->find()
             // Join Items with RequestItems to find items with Pending status
@@ -113,7 +114,7 @@ class RequestItemsController extends AppController
 
     /**
      * Details page for a specific item showing list of requests
-     * that are requesting this item. 
+     * that are requesting this item.
      */
     public function details($id = null)
     {
