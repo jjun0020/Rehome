@@ -39,98 +39,79 @@ $categoryOptions = array_combine($categories, $categories);
     </header>
 
     <!-- Filter -->
-    <section class="rh-catalogue-filters">
 
-        <div class="rh-filter-heading">
-            <div>
-                <h2>
-                    <i class="bi bi-sliders"></i>
-                    Filter items
-                </h2>
+    <!-- Inventory Search and Status Filters -->
+    <?php
+    $search = (string)$this->request->getQuery('search', '');
+    $selectedStatus = (string)$this->request->getQuery('status', '');
 
-                <p>Narrow the list by status, type, condition or category.</p>
-            </div>
-        </div>
+    $inventoryStatuses = [
+        '' => 'All items',
+        'Available' => 'Available',
+        'Allocated' => 'Allocated',
+        'Collected' => 'Collected',
+        'Unavailable' => 'Unavailable',
+    ];
+    ?>
 
+    <section class="rh-inventory-toolbar">
+
+        <!-- Search -->
         <?= $this->Form->create(null, [
             'type' => 'get',
-            'class' => 'rh-filter-form'
+            'url' => [
+                'controller' => 'Items',
+                'action' => 'index',
+            ],
+            'class' => 'rh-inventory-search-form',
         ]) ?>
 
-        <div class="rh-filter-grid">
+        <?= $this->Form->hidden('status', [
+            'value' => $selectedStatus,
+        ]) ?>
 
-            <div class="rh-filter-field">
-                <label for="status">Status</label>
+        <?= $this->Form->text('search', [
+            'value' => $search,
+            'placeholder' => 'Search items, descriptions or brands...',
+            'class' => 'rh-inventory-search-input',
+            'aria-label' => 'Search inventory',
+        ]) ?>
 
-                <?= $this->Form->select(
-                    'status',
-                    $statusOptions,
-                    [
-                        'id' => 'status',
-                        'empty' => 'All statuses',
-                        'value' => $status
-                    ]
-                ) ?>
-            </div>
-
-            <div class="rh-filter-field">
-                <label for="item-type">Item type</label>
-
-                <?= $this->Form->select(
-                    'item_type',
-                    $typeOptions,
-                    [
-                        'id' => 'item-type',
-                        'empty' => 'All item types',
-                        'value' => $itemType
-                    ]
-                ) ?>
-            </div>
-
-            <div class="rh-filter-field">
-                <label for="condition">Condition</label>
-
-                <?= $this->Form->select(
-                    'condition',
-                    $conditionOptions,
-                    [
-                        'id' => 'condition',
-                        'empty' => 'All conditions',
-                        'value' => $condition
-                    ]
-                ) ?>
-            </div>
-
-            <div class="rh-filter-field">
-                <label for="category">Category</label>
-
-                <?= $this->Form->select(
-                    'category',
-                    $categoryOptions,
-                    [
-                        'id' => 'category',
-                        'empty' => 'All categories',
-                        'value' => $category
-                    ]
-                ) ?>
-            </div>
-
-            <div class="rh-filter-submit">
-                <?= $this->Form->button(
-                    '<i class="bi bi-search"></i> Apply filters',
-                    [
-                        'type' => 'submit',
-                        'class' => 'rh-filter-button',
-                        'escapeTitle' => false
-                    ]
-                ) ?>
-            </div>
-
-        </div>
+        <?= $this->Form->button('Search', [
+            'type' => 'submit',
+            'class' => 'rh-inventory-search-btn',
+        ]) ?>
 
         <?= $this->Form->end() ?>
 
+        <!-- Status Pills -->
+        <div class="rh-inventory-status-filters">
+
+            <?php foreach ($inventoryStatuses as $value => $label): ?>
+
+                <?= $this->Html->link(
+                    h($label),
+                    [
+                        'controller' => 'Items',
+                        'action' => 'index',
+                        '?' => array_filter([
+                            'status' => $value,
+                            'search' => $search,
+                        ], static fn($v) => $v !== ''),
+                    ],
+                    [
+                        'class' => 'rh-inventory-pill' .
+                            ($selectedStatus === $value ? ' active' : ''),
+                        'escape' => false,
+                    ]
+                ) ?>
+
+            <?php endforeach; ?>
+
+        </div>
+
     </section>
+
 
     <!-- Main card -->
     <section class="rh-items-card">

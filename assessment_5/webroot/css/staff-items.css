@@ -404,3 +404,142 @@
         align-items: flex-start;
     }
 }
+
+
+/* ==========================================
+   INVENTORY SEARCH + STATUS PILLS
+   ========================================== */
+
+.rh-inventory-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin: 22px 0 28px;
+    flex-wrap: wrap;
+}
+
+/* Search area */
+
+.rh-inventory-search-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1 1 360px;
+    max-width: 480px;
+    margin: 0;
+}
+
+.rh-inventory-search-input {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    padding: 0 16px;
+    margin: 0 !important;
+    box-sizing: border-box;
+    background: #ffffff;
+    border: 1px solid #e5e7e2;
+    border-radius: 10px;
+    color: #304238;
+    font-size: 13px;
+    font-family: inherit;
+}
+
+.rh-inventory-search-input:focus {
+    outline: none;
+    border-color: #7d9b80;
+    box-shadow: 0 0 0 3px rgba(70, 112, 76, 0.1);
+}
+
+/* Search button */
+
+.rh-inventory-search-btn {
+    flex-shrink: 0;
+    height: 44px;
+    padding: 0 20px;
+    margin: 0 !important;
+    border: none;
+    border-radius: 9px;
+    background: #c45f3d;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-transform: none;
+    letter-spacing: normal;
+}
+
+.rh-inventory-search-btn:hover {
+    background: #a94d30;
+}
+
+/* Status pills */
+
+.rh-inventory-status-filters {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 7px;
+    flex-wrap: wrap;
+}
+
+.rh-inventory-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 0 16px;
+    border: 1px solid #e8e9e5;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #87928a;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    text-decoration: none !important;
+    transition: background 0.2s, color 0.2s;
+}
+
+.rh-inventory-pill:hover {
+    background: #f1f5f0;
+    color: #284b35;
+}
+
+.rh-inventory-pill.active {
+    background: #20352d;
+    border-color: #20352d;
+    color: #ffffff;
+}
+
+.rh-inventory-pill.active:hover {
+    background: #30483d;
+    color: #ffffff;
+}
+
+/* Responsive */
+
+@media (max-width: 1100px) {
+    .rh-inventory-toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .rh-inventory-search-form {
+        width: 100%;
+        max-width: 100%;
+        flex: none;
+    }
+
+    .rh-inventory-status-filters {
+        justify-content: flex-start;
+        width: 100%;
+    }
+}
+
+@media (max-width: 600px) {
+    .rh-inventory-pill {
+        padding: 0 12px;
+        font-size: 11px;
+    }
+}

@@ -390,4 +390,52 @@ class UsersController extends AppController
         return $this->redirect(['action' => 'login']);
     }
 
+
+    public function viewCaseworker($id = null)
+    {
+        $this->viewBuilder()->setLayout('staff');
+
+        $caseworker = $this->fetchTable('Users')->get($id);
+
+        if ($caseworker->role !== 'Caseworker') {
+            throw new \Cake\Http\Exception\NotFoundException(
+                'Caseworker not found.'
+            );
+        }
+
+        $agency = null;
+
+        if ($caseworker->partner_agency_id !== null) {
+            $agency = $this->fetchTable('PartnerAgencies')
+                ->get($caseworker->partner_agency_id);
+        }
+
+        $requests = $this->fetchTable('Requests')
+            ->find()
+            ->where([
+                'Requests.caseworker_id' => $caseworker->user_id
+            ])
+            ->orderBy(['Requests.request_id' => 'DESC'])
+            ->all();
+
+        $this->set(compact('caseworker', 'agency', 'requests'));
+    }
+
+
+
+    public function caseworkers()
+    {
+        $this->viewBuilder()->setLayout('staff');
+
+        $caseworkers = $this->fetchTable('Users')
+            ->find()
+            ->contain(['PartnerAgency'])
+            ->where(['Users.role' => 'Caseworker'])
+            ->orderBy(['Users.first_name' => 'ASC'])
+            ->all();
+
+        $this->set(compact('caseworkers'));
+    }
+
+
 }

@@ -233,6 +233,296 @@ $display = static function ($value): string {
 
     </section>
 
+
+    <!-- Source donation offer -->
+    <section class="rh-item-card">
+        <div class="rh-item-card-heading">
+            <div class="rh-item-card-icon">
+                <i class="bi bi-box-arrow-in-down"></i>
+            </div>
+            <div>
+                <h2>Source donation offer</h2>
+                <p>Where this inventory item came from</p>
+            </div>
+        </div>
+
+        <div class="rh-item-grid">
+            <div class="rh-item-field">
+                <span>OFFER REFERENCE</span>
+                <strong>
+                    <?= $this->Html->link(
+                        'RH-' . $item->donation_offer_id,
+                        [
+                            'controller' => 'DonationOffers',
+                            'action' => 'view',
+                            $item->donation_offer_id,
+                        ],
+                        ['class' => 'rh-item-offer-link']
+                    ) ?>
+                </strong>
+            </div>
+
+            <div class="rh-item-field">
+                <span>DONOR</span>
+                <strong>
+                    <?= h($item->donation_offer?->donor_name ?? 'Not available') ?>
+                </strong>
+            </div>
+
+            <div class="rh-item-field">
+                <span>PICKUP SUBURB</span>
+                <strong>
+                    <?= h($item->donation_offer?->pick_up_suburb ?? 'Not available') ?>
+                </strong>
+            </div>
+
+            <div class="rh-item-field">
+                <span>COLLECTION ARRANGEMENTS</span>
+                <strong>
+                    <?= $display(
+                        $item->donation_offer?->collection_arrangement_details
+                    ) ?>
+                </strong>
+            </div>
+        </div>
+    </section>
+
+    <!-- All requests for this item -->
+    <section class="rh-item-card">
+        <div class="rh-item-card-heading">
+            <div class="rh-item-card-icon">
+                <i class="bi bi-people"></i>
+            </div>
+            <div>
+                <h2>Item requests</h2>
+                <p>All caseworker requests for this furniture item</p>
+            </div>
+        </div>
+
+        <?php if ($requestItems->isEmpty()): ?>
+            <p class="rh-related-empty">
+                No caseworkers have requested this item yet.
+            </p>
+        <?php else: ?>
+            <div class="rh-related-table-wrap">
+                <table class="rh-related-table">
+                    <thead>
+                    <tr>
+                        <th>Request</th>
+                        <th>Caseworker</th>
+                        <th>Partner agency</th>
+                        <th>Item status</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <?php foreach ($requestItems as $requestItem): ?>
+                        <?php
+                        $request = $requestItem->request;
+                        $caseworker = $request?->caseworker;
+                        $agency = $request?->partner_agency;
+
+                        $caseworkerName = trim(
+                            ($caseworker?->first_name ?? '') . ' ' .
+                            ($caseworker?->last_name ?? '')
+                        );
+                        ?>
+                        <tr>
+                            <td>
+                                <?php if ($request): ?>
+                                    <?= $this->Html->link(
+                                        'Request #' . $request->request_id,
+                                        [
+                                            'controller' => 'Requests',
+                                            'action' => 'view',
+                                            $request->request_id,
+                                        ]
+                                    ) ?>
+                                <?php else: ?>
+                                    Not available
+                                <?php endif; ?>
+                            </td>
+
+                            <td>
+                                <?= h($caseworkerName ?: 'Not available') ?>
+                            </td>
+
+                            <td>
+                                <?= h($agency?->agency_name ?? 'Not available') ?>
+                            </td>
+
+                            <td>
+                                <span class="rh-related-status">
+                                    <?= h($requestItem->status) ?>
+                                </span>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php endif; ?>
+    </section>
+
+    <!-- Current allocation -->
+    <section class="rh-item-card">
+        <div class="rh-item-card-heading">
+            <div class="rh-item-card-icon">
+                <i class="bi bi-clipboard-check"></i>
+            </div>
+            <div>
+                <h2>Current allocation</h2>
+                <p>Current allocation and pickup information</p>
+            </div>
+        </div>
+
+        <?php if ($currentAllocation === null): ?>
+            <p class="rh-related-empty">
+                This item has no active allocation.
+            </p>
+        <?php else: ?>
+            <?php
+            $allocatedRequest = $currentAllocation->request_item?->request;
+            $allocatedCaseworker = $allocatedRequest?->caseworker;
+            $allocatedName = trim(
+                ($allocatedCaseworker?->first_name ?? '') . ' ' .
+                ($allocatedCaseworker?->last_name ?? '')
+            );
+            ?>
+
+            <div class="rh-item-grid">
+                <div class="rh-item-field">
+                    <span>ALLOCATION</span>
+                    <strong>
+                        <?= $this->Html->link(
+                            'AL-' . str_pad(
+                                (string)$currentAllocation->allocation_id,
+                                4,
+                                '0',
+                                STR_PAD_LEFT
+                            ),
+                            [
+                                'controller' => 'Allocations',
+                                'action' => 'view',
+                                $currentAllocation->allocation_id,
+                            ]
+                        ) ?>
+                    </strong>
+                </div>
+
+                <div class="rh-item-field">
+                    <span>CASEWORKER</span>
+                    <strong><?= h($allocatedName ?: 'Not available') ?></strong>
+                </div>
+
+                <div class="rh-item-field">
+                    <span>ALLOCATED BY</span>
+                    <strong>
+                        <?= h(
+                            $staffNames[$currentAllocation->allocated_by]
+                            ?? 'Unknown staff'
+                        ) ?>
+                    </strong>
+                </div>
+
+                <div class="rh-item-field">
+                    <span>PICKUP DEADLINE</span>
+                    <strong>
+                        <?= $currentAllocation->pickup_deadline
+                            ? h($currentAllocation->pickup_deadline->format('d M Y, h:i A'))
+                            : 'Not set' ?>
+                    </strong>
+                </div>
+            </div>
+        <?php endif; ?>
+    </section>
+
+    <!-- Allocation history -->
+    <section class="rh-item-card">
+        <div class="rh-item-card-heading">
+            <div class="rh-item-card-icon">
+                <i class="bi bi-clock-history"></i>
+            </div>
+            <div>
+                <h2>Allocation history</h2>
+                <p>Previous and current allocation records</p>
+            </div>
+        </div>
+
+        <?php if ($allocations->isEmpty()): ?>
+            <p class="rh-related-empty">
+                No allocation history recorded.
+            </p>
+        <?php else: ?>
+            <div class="rh-related-table-wrap">
+                <table class="rh-related-table">
+                    <thead>
+                    <tr>
+                        <th>Allocation</th>
+                        <th>Caseworker</th>
+                        <th>Allocated at</th>
+                        <th>Status</th>
+                        <th>Collected / expired</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <?php foreach ($allocations as $allocation): ?>
+                        <?php
+                        $historyCaseworker =
+                            $allocation->request_item?->request?->caseworker;
+
+                        $historyName = trim(
+                            ($historyCaseworker?->first_name ?? '') . ' ' .
+                            ($historyCaseworker?->last_name ?? '')
+                        );
+
+                        $outcomeDate = $allocation->collected_at
+                            ?? $allocation->expired_at;
+                        ?>
+                        <tr>
+                            <td>
+                                <?= $this->Html->link(
+                                    'AL-' . str_pad(
+                                        (string)$allocation->allocation_id,
+                                        4,
+                                        '0',
+                                        STR_PAD_LEFT
+                                    ),
+                                    [
+                                        'controller' => 'Allocations',
+                                        'action' => 'view',
+                                        $allocation->allocation_id,
+                                    ]
+                                ) ?>
+                            </td>
+
+                            <td><?= h($historyName ?: 'Not available') ?></td>
+
+                            <td>
+                                <?= $allocation->allocated_at
+                                    ? h($allocation->allocated_at->format('d M Y'))
+                                    : 'Not recorded' ?>
+                            </td>
+
+                            <td>
+                                <span class="rh-related-status">
+                                    <?= h($allocation->status) ?>
+                                </span>
+                            </td>
+
+                            <td>
+                                <?= $outcomeDate
+                                    ? h($outcomeDate->format('d M Y, h:i A'))
+                                    : '—' ?>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php endif; ?>
+    </section>
+
+
     <!-- Staff review -->
     <section class="rh-item-card">
 
@@ -270,9 +560,11 @@ $display = static function ($value): string {
             <div class="rh-item-field">
                 <span>ARRIVAL CONFIRMED BY</span>
                 <strong>
-                    <?= $item->arrival_confirmed_by !== null
-                        ? 'Staff #' . h($item->arrival_confirmed_by)
-                        : 'Not confirmed' ?>
+                    <?= h(
+                        $item->arrival_confirmed_by !== null
+                            ? ($staffNames[$item->arrival_confirmed_by] ?? 'Unknown staff')
+                            : 'Not confirmed'
+                    ) ?>
                 </strong>
             </div>
 
@@ -516,6 +808,5 @@ $display = static function ($value): string {
         </section>
 
     <?php endif; ?>
-
 
 </div>

@@ -37,7 +37,8 @@ $navItems = [
         'icon' => 'bi-grid-1x2',
         'controller' => 'Users',
         'action' => 'staffDashboard',
-        'active' => $controller === 'Users',
+        'active' => $controller === 'Users'
+            && $this->getRequest()->getParam('action') === 'staffDashboard',
     ],
     [
         'label' => 'Donation offers',
@@ -67,6 +68,26 @@ $navItems = [
         'action' => 'index',
         'active' => $controller === 'Allocations',
     ],
+    [
+        'label' => 'Caseworkers',
+        'icon' => 'bi-person-badge',
+        'controller' => 'Users',
+        'action' => 'caseworkers',
+        'active' => $controller === 'Users'
+            && in_array(
+                $this->getRequest()->getParam('action'),
+                ['caseworkers', 'viewCaseworker'],
+                true
+            ),
+    ],
+    [
+        'label' => 'Partner agencies',
+        'icon' => 'bi-buildings',
+        'controller' => 'PartnerAgencies',
+        'action' => 'index',
+        'active' => $controller === 'PartnerAgencies',
+    ],
+
 ];
 ?>
 

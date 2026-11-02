@@ -91,6 +91,7 @@ class AllocationsController extends AppController
      * @param string|null $id Allocation ID.
      * @return void
      */
+
     public function view($id = null)
     {
         $this->currentStaff();
@@ -105,12 +106,26 @@ class AllocationsController extends AppController
             ],
         ]);
 
+        // Furniture item linked to the selected request item
         $item = $this->fetchTable('Items')->get(
             $allocation->request_item->item_id
         );
 
-        $this->set(compact('allocation', 'item'));
+        // Staff member who confirmed the allocation
+        $staff = null;
+
+        if ($allocation->allocated_by !== null) {
+            $staff = $this->fetchTable('Users')
+                ->find()
+                ->where([
+                    'Users.user_id' => $allocation->allocated_by,
+                ])
+                ->first();
+        }
+
+        $this->set(compact('allocation', 'item', 'staff'));
     }
+
 
     /**
      * Add method

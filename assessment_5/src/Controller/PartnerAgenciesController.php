@@ -15,13 +15,19 @@ class PartnerAgenciesController extends AppController
      *
      * @return \Cake\Http\Response|null|void Renders view
      */
+
     public function index()
     {
-        $query = $this->PartnerAgencies->find();
-        $partnerAgencies = $this->paginate($query);
+        $this->viewBuilder()->setLayout('staff');
 
-        $this->set(compact('partnerAgencies'));
+        $agencies = $this->PartnerAgencies
+            ->find()
+            ->orderBy(['PartnerAgencies.partner_agency_id' => 'DESC'])
+            ->all();
+
+        $this->set(compact('agencies'));
     }
+
 
     /**
      * View method
@@ -30,11 +36,34 @@ class PartnerAgenciesController extends AppController
      * @return \Cake\Http\Response|null|void Renders view
      * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
      */
+
     public function view($id = null)
     {
-        $partnerAgency = $this->PartnerAgencies->get($id, contain: []);
-        $this->set(compact('partnerAgency'));
+        $this->viewBuilder()->setLayout('staff');
+
+        $agency = $this->PartnerAgencies->get($id);
+
+        $caseworkers = $this->fetchTable('Users')
+            ->find()
+            ->where([
+                'Users.partner_agency_id' => $agency->partner_agency_id,
+                'Users.role' => 'Caseworker',
+            ])
+            ->orderBy(['Users.first_name' => 'ASC'])
+            ->all();
+
+        $requests = $this->fetchTable('Requests')
+            ->find()
+            ->contain(['Caseworkers'])
+            ->where([
+                'Requests.partner_agency_id' => $agency->partner_agency_id,
+            ])
+            ->orderBy(['Requests.request_id' => 'DESC'])
+            ->all();
+
+        $this->set(compact('agency', 'caseworkers', 'requests'));
     }
+
 
     /**
      * Add method
