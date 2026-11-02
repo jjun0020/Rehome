@@ -26,7 +26,6 @@ class ItemsController extends AppController
             'Unavailable' => 'Unavailable',
         ];
 
-        // read each filter from the query string
         $status = $this->request->getQuery('status');
         $itemType = $this->request->getQuery('item_type');
         $condition = $this->request->getQuery('condition');
@@ -39,7 +38,6 @@ class ItemsController extends AppController
             ])
             ->orderBy(['Items.item_id' => 'ASC']);
 
-        // apply the status filter only for a value we actually offer
         if (!empty($status) && array_key_exists($status, $statusOptions)) {
             $query->where(['Items.status' => $status]);
         }
@@ -53,7 +51,6 @@ class ItemsController extends AppController
             $query->where(['Items.category' => $category]);
         }
 
-        // dropdown choices come from the data, minus the statuses staff can't see
         $itemTypes = $this->distinctValues('item_type');
         $conditions = $this->distinctValues('condition');
         $categories = $this->distinctValues('category');
@@ -73,7 +70,6 @@ class ItemsController extends AppController
      */
     protected function distinctValues(string $column): array
     {
-        // only allow columns we actually filter on
         $allowed = ['status', 'item_type', 'condition', 'category'];
 
         if (!in_array($column, $allowed, true)) {
