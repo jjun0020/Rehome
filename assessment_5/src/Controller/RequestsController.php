@@ -11,35 +11,8 @@ namespace App\Controller;
 class RequestsController extends AppController
 {
     /**
-     * Index method
-     *
-     * @return \Cake\Http\Response|null|void Renders view
-     */
-    public function index()
-    {
-        $this->viewBuilder()->setLayout('staff');
-        $query = $this->Requests->find()
-            ->contain(['Caseworkers', 'PartnerAgencies']);
-        $requests = $this->paginate($query);
-
-        $this->set(compact('requests'));
-    }
-
-    /**
-     * View method
-     *
-     * @param string|null $id Request id.
-     * @return \Cake\Http\Response|null|void Renders view
-     * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
-     */
-    public function view($id = null)
-    {
-        $request = $this->Requests->get($id, contain: ['Caseworkers', 'PartnerAgencies']);
-        $this->set(compact('request'));
-    }
-
-    /**
      * Return current caseworker user identity.
+     *
      */
     protected function currentCaseworker(): \App\Model\Entity\User
     {
@@ -53,7 +26,7 @@ class RequestsController extends AppController
         if ($user->role !== 'Caseworker' || $user->account_status !== 'Active'){
             throw new \Cake\Http\Exception\ForbiddenException(__('Caseworker access only.'));
         }
-        // If user has no partner_agency, reload it with the association.
+
         return $this->fetchTable('Users')->get(
             $user->user_id,
             contain: ['PartnerAgency']
@@ -61,9 +34,73 @@ class RequestsController extends AppController
     }
 
     /**
-     * Add method
+     * Index method
+     * To be used by Caseworker
+     * View list of requests made by the logged in caseworker
+     * Does not show all requests, only requests made by caseworker
      *
-     * @return \Cake\Http\Response|null|void Redirects on successful add, renders view otherwise.
+     */
+    public function index($requestId = null)
+    {
+        $caseworker = $this->currentCaseworker();
+        $this->viewBuilder()->setLayout('caseworker');
+
+        if ($requestId === null) {
+            $query = $this->fetchTable('Requests')->find()
+                ->where(['Requests.caseworker_id' => $caseworker->user_id])
+                ->contain(['RequestItems'])
+                ->orderBy(['Requests.request_id' => 'DESC']);
+            $requests = $this->paginate($query);
+
+            $this->set(compact('requests'));
+            return;
+        }
+
+        $request = $this->fetchTable('Requests')->find()
+            ->where([
+                'Requests.request_id' => $requestId,
+                'Requests.caseworker_id' => $caseworker->user_id,
+            ])
+            ->contain(['PartnerAgencies', 'RequestItems' => ['Items']])
+            ->firstOrFail();
+
+        $this->set(compact('request'));
+        $this->render('detail');
+    }
+
+    /**
+     * View method
+     * Details of request with list of request items.
+     *
+     */
+    public function view($id = null)
+    {
+        $caseworker = $this->currentCaseworker();
+        $this->viewBuilder()->setLayout('caseworker');
+
+        // Query to get details for specific request id.
+        $request = $this->fetchTable('Requests')->find()
+            ->where([
+                'Requests.request_id' => $id,
+            ])
+            ->contain([
+                'PartnerAgencies',
+                // List of every item in this request with details.
+                'RequestItems' => [
+                    'Items',
+                    'sort' => ['RequestItems.request_item_id' => 'ASC'],
+                ],
+            ])
+            ->firstOrFail();
+
+        $this->set(compact('request'));
+    }
+
+    /**
+     * Add method
+     * Add request to table when form is submitted.
+     * Set request status to submitted.
+     *
      */
     public function add()
     {
@@ -76,6 +113,7 @@ class RequestsController extends AppController
             return $this->redirect(['controller' => 'Users', 'action' => 'caseworkerDashboard']);
         }
 
+        // Fetch cart items to display in submission form.
         $cartItems = $this->fetchTable('CartItems')->find()
             ->where(['CartItems.user_id' => $caseworker->user_id])
             ->contain(['Items'])
@@ -85,17 +123,15 @@ class RequestsController extends AppController
         $request = $this->Requests->newEmptyEntity();
 
         if ($this->request->is('post')) {
-            $action = $this->request->getData('action') === 'submit' ? 'submit' : 'save_draft';
             $data = $this->request->getData();
-            if (isset($data['status']) && !array_key_exists($data['status'], self::STATUSES)) {
-                throw new \Cake\Http\Exception\BadRequestException(__('Invalid request status.'));
-            }
             unset(
                 $data['caseworker_id'],
                 $data['partner_agency_id'],
                 $data['status'],
                 $data['action']
             );
+
+            // only these fields are asked for in the form
             $request = $this->Requests->patchEntity($request, $data, [
                 'fields' => [
                     'client_household_suburb',
@@ -104,101 +140,97 @@ class RequestsController extends AppController
                     'transport_constraints',
                 ],
             ]);
+
+            // set caseworker id and agency from session, not form.
             $request->caseworker_id = $caseworker->user_id;
             $request->partner_agency_id = $agency->partner_agency_id;
 
-            // A draft needs no cart and no eligibility check.
-            if ($action === 'save_draft') {
-                $request->status = 'Draft';
+            // can't create request if cart is empty
+            if (empty($cartItems)) {
+                $this->Flash->error(__('Your cart is empty.'));
+                return $this->redirect(['controller' => 'CartItems', 'action' => 'view']);
+            }
 
-                if ($this->Requests->save($request)) {
-                    $this->Flash->success(__('Draft saved.'));
-                    return $this->redirect(['action' => 'edit', $request->request_id]);
+            // check every cart item is still available and eligible
+            $problems = [];
+            $validItems = [];
+
+            foreach ($cartItems as $row) {
+                $item = $row->item;
+
+                if (!$item) {
+                    $problems[] = __('Item #{0} no longer exists.', $row->item_id);
+                    continue;
+                }
+                if ($item->status !== 'Available') {
+                    $problems[] = __('"{0}" is no longer available (status: {1}).',
+                        $item->item_type, $item->status);
+                    continue;
+                }
+                if (!in_array($item->category, ['Furniture', 'Appliance'], true)) {
+                    $problems[] = __('"{0}" is not in an eligible category.', $item->item_type);
+                    continue;
                 }
 
-                $this->Flash->error(__('The draft could not be saved.'));
-            } else {
-                // Submit request
-                if (empty($cartItems)) {
-                    $this->Flash->error(__('Your cart is empty.'));
-                    return $this->redirect(['controller' => 'CartItems', 'action' => 'view']);
+                $validItems[] = $item;
+            }
+
+            // any problem sends the caseworker back to the cart
+            if ($problems) {
+                foreach ($problems as $problem) {
+                    $this->Flash->error($problem);
+                }
+                return $this->redirect(['controller' => 'CartItems', 'action' => 'view']);
+            }
+
+            // re-render the form if validation failed
+            if ($request->getErrors()) {
+                $this->set(compact('request', 'caseworker', 'agency', 'cartItems'));
+                return;
+            }
+
+            $request->status = 'Submitted';
+            $request->submitted_at = new \Cake\I18n\FrozenTime();
+
+            // save the request
+            $saved = $this->Requests->getConnection()->transactional(function () use (
+                $request, $validItems, $caseworker
+            ) {
+                if (!$this->Requests->save($request)) {
+                    $this->Flash->error(__('Save failed: {0}',
+                        json_encode($request->getErrors()) ?: 'no validation errors, likely a database constraint'));
+                    return false;
                 }
 
-                $problems = [];
-                $validItems = [];
-
-                foreach ($cartItems as $row) {
-                    $item = $row->item;
-
-                    if (!$item) {
-                        $problems[] = __('Item #{0} no longer exists.', $row->item_id);
-                        continue;
-                    }
-                    if ($item->status !== 'Available') {
-                        $problems[] = __('"{0}" is no longer available (status: {1}).',
-                            $item->item_name, $item->status);
-                        continue;
-                    }
-                    if (!in_array($item->category, ['Furniture', 'Appliance'], true)) {
-                        $problems[] = __('"{0}" is not in an eligible category.', $item->item_name);
-                        continue;
-                    }
-
-                    $validItems[] = $item;
-                }
-
-                if ($problems) {
-                    foreach ($problems as $problem) {
-                        $this->Flash->error($problem);
-                    }
-                    return $this->redirect(['controller' => 'CartItems', 'action' => 'view']);
-                }
-
-                if ($request->getErrors()) {
-                    $this->set(compact('request', 'caseworker', 'agency', 'cartItems'));
-                    return;
-                }
-
-                $request->status = 'Submitted';
-                $request->submitted_at = new \Cake\I18n\FrozenTime();
-
-                $saved = $this->Requests->getConnection()->transactional(function () use (
-                    $request, $validItems, $caseworker
-                ) {
-                    if (!$this->Requests->save($request)) {
-                        $this->Flash->error(__('Save failed: {0}',
-                            json_encode($request->getErrors()) ?: 'no validation errors, likely a database constraint'));
+                // create new request items
+                $requestItems = $this->fetchTable('RequestItems');
+                foreach ($validItems as $item) {
+                    $line = $requestItems->newEmptyEntity();
+                    $line->request_id = $request->request_id;
+                    $line->item_id = $item->item_id;
+                    $line->status = 'Pending';
+                    if (!$requestItems->save($line)) {
                         return false;
                     }
-
-                    $requestItems = $this->fetchTable('RequestItems');
-                    foreach ($validItems as $item) {
-                        $line = $requestItems->newEmptyEntity();
-                        $line->request_id = $request->request_id;
-                        $line->item_id = $item->item_id;
-                        $line->status = 'Pending';
-                        if (!$requestItems->save($line)) {
-                            return false;
-                        }
-                    }
-
-                    $this->fetchTable('CartItems')->deleteAll([
-                        'user_id' => $caseworker->user_id,
-                    ]);
-
-                    return true;
-                });
-
-                if ($saved) {
-                    $this->Flash->success(__('Request submitted.'));
-                    return $this->redirect([
-                        'controller' => 'Users',
-                        'action' => 'caseworkerDashboard',
-                    ]);
                 }
 
-                $this->Flash->error(__('The request could not be saved. Please try again.'));
+                // remove cart items associated with caseworker
+                $this->fetchTable('CartItems')->deleteAll([
+                    'user_id' => $caseworker->user_id,
+                ]);
+
+                return true;
+            });
+
+            if ($saved) {
+                $this->Flash->success(__('Request submitted.'));
+                return $this->redirect([
+                    'controller' => 'Users',
+                    'action' => 'caseworkerDashboard',
+                ]);
             }
+
+            $this->Flash->error(__('The request could not be saved. Please try again.'));
         }
 
         $this->set(compact('request', 'caseworker', 'agency', 'cartItems'));
@@ -247,33 +279,44 @@ class RequestsController extends AppController
     }
 
     /**
-     * Option to generate and download a PDF version of the request form.
+     * Option to generate and download a PDF version of the request.
      */
-    public function pdf(int $id)
+    public function generatepdf($id = null )
     {
-        $identity = $this->Authentication->getIdentity();
-        $user = $identity->getOriginalData();
+        $caseworker = $this->currentCaseworker();
+
+        // no id means no request to render
+        if ($id === null) {
+            throw new \Cake\Http\Exception\NotFoundException(__('Request not found.'));
+        }
 
         $request = $this->Requests->get($id, contain: [
-            'Caseworkers' => ['PartnerAgency'],
+            'PartnerAgencies',
+            'Caseworkers',
             'RequestItems' => ['Items'],
         ]);
 
-        // Ownership check: own request, or staff.
-        if ($user->role !== 'Staff' && $request->caseworker_id !== $user->user_id) {
-            throw new \Cake\Http\Exception\ForbiddenException(__('You cannot view this request.'));
-        }
+        // build pdf
+        $view = new \CakePdf\View\PdfView(
+            $this->request,
+            $this->response,
+            $this->getEventManager(),
+            [
+                'template' => 'pdf',
+                'layout' => 'pdf',
+                'pdfConfig' => [
+                    'orientation' => 'portrait',
+                    'margin' => ['top' => 15, 'bottom' => 15, 'left' => 15, 'right' => 15],
+                ],
+            ]
+        );
 
-        $this->viewBuilder()
-            ->setTemplate('pdf')
-            ->setLayout('pdf')
-            ->setClassName('CakePdf.Pdf')
-            ->setOption('pdfConfig', [
-                'orientation' => 'portrait',
-                'margin' => ['top' => 15, 'bottom' => 15, 'left' => 15, 'right' => 15],
-            ]);
+        $view->set(compact('request'));
 
-        $this->set(compact('request'));
-        $this->set('isStaff', $user->role === 'Staff');
-        }
+        $filename = 'request-' . ($request->request_reference ?? $request->request_id) . '.pdf';
+        return $this->response
+            ->withType('application/pdf')
+            ->withDownload($filename)
+            ->withStringBody($view->render());
+    }
 }

@@ -7,8 +7,16 @@
     <option name="transferred" value="true" />
   </component>
   <component name="PHPCodeSnifferOptionsConfiguration">
+    <option name="codingStandard" value="CakePHP" />
     <option name="highlightLevel" value="WARNING" />
+    <option name="installedPaths" value="$PROJECT_DIR$/assessment_5/vendor/cakephp/cakephp-codesniffer" />
+    <option name="useInstalledPaths" value="true" />
     <option name="transferred" value="true" />
+  </component>
+  <component name="PhpCodeSniffer">
+    <phpcs_settings>
+      <PhpCSConfiguration beautifier_path="$PROJECT_DIR$/assessment_5/vendor/bin/phpcbf" tool_path="$PROJECT_DIR$/assessment_5/vendor/bin/phpcs" />
+    </phpcs_settings>
   </component>
   <component name="PhpIncludePathManager">
     <include_path>
@@ -97,6 +105,12 @@
       <path value="$PROJECT_DIR$/assessment_5/vendor/cakephp/bake" />
       <path value="$PROJECT_DIR$/assessment_5/vendor/cakephp/chronos" />
       <path value="$PROJECT_DIR$/assessment_5/vendor/cakephp/cakephp-codesniffer" />
+      <path value="$PROJECT_DIR$/assessment_5/vendor/friendsofcake/cakepdf" />
+      <path value="$PROJECT_DIR$/assessment_5/vendor/masterminds/html5" />
+      <path value="$PROJECT_DIR$/assessment_5/vendor/dompdf/dompdf" />
+      <path value="$PROJECT_DIR$/assessment_5/vendor/dompdf/php-svg-lib" />
+      <path value="$PROJECT_DIR$/assessment_5/vendor/dompdf/php-font-lib" />
+      <path value="$PROJECT_DIR$/assessment_5/vendor/sabberworm/php-css-parser" />
     </include_path>
   </component>
   <component name="PhpStanOptionsConfiguration">

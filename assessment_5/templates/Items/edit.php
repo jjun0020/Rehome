@@ -8,16 +8,24 @@
 $this->assign('title', 'Edit item details');
 $this->Html->css('item-details', ['block' => true]);
 $this->Html->css('donation-offers', ['block' => true]);
+
+$from = $this->request->getQuery('from', 'items');
+
+$backUrl = $from === 'donations'
+    ? ['controller' => 'DonationOffers', 'action' => 'index']
+    : ['controller' => 'Items', 'action' => 'index'];
+
 ?>
 
 <div class="rh-item-view rh-edit-page">
     <div class="rh-offer-back">
         <?= $this->Html->link(
-            '<i class="bi bi-arrow-left"></i> Back to donation offers',
-            ['controller' => 'DonationOffers', 'action' => 'index'],
+            '<i class="bi bi-arrow-left"></i> Back to ' .
+            ($from === 'donations' ? 'Donation Offers' : 'Items Management'),
+            $backUrl,
             [
-                'class' => 'rh-back-btn',
-                'escape' => false
+                'escape' => false,
+                'class' => 'rh-item-back-btn'
             ]
         ) ?>
     </div>

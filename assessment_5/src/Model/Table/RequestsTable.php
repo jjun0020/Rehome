@@ -64,6 +64,10 @@ class RequestsTable extends Table
             'foreignKey' => 'partner_agency_id',
             'joinType' => 'INNER',
         ]);
+        $this->hasMany('RequestItems', [
+            'foreignKey' => 'request_id',
+            'dependent' => false,
+        ]);
     }
 
     /**

@@ -11,9 +11,11 @@ $this->Html->css('donation-offers', ['block' => true]);
 
 $filters = [
     'all' => 'All offers',
-    'new' => 'New',
+    'new' => 'Submitted',
+    'available' => 'Available',
     'review' => 'Under review',
     'accepted' => 'Accepted',
+    'rejected' => 'Rejected',
 ];
 ?>
 
@@ -296,24 +298,30 @@ $filters = [
                                             </div>
                                         </div>
 
-
-
                                         <div class="rh-item-actions">
                                             <?php
-                                            $statusClass = match ($item->status) {
+                                            $displayStatus = match ($item->status) {
+                                                'Submitted' => 'Submitted',
+                                                'Under review' => 'Under review',
+                                                'Rejected' => 'Rejected',
+                                                'Accepted - awaiting arrival',
+                                                'Allocated' => 'Accepted',
+                                                'Available' => 'Available',
+                                                default => 'Under review',
+                                            };
+
+                                            $statusClass = match ($displayStatus) {
                                                 'Submitted' => 'status-submitted',
                                                 'Under review' => 'status-review',
-                                                'Accepted - awaiting arrival' => 'status-accepted',
-                                                'Available' => 'status-available',
+                                                'Accepted' => 'status-accepted',
                                                 'Rejected' => 'status-rejected',
-                                                'Allocated' => 'status-allocated',
-                                                default => 'status-submitted',
+                                                'Available' => 'status-available',
                                             };
                                             ?>
 
                                             <span class="rh-item-status <?= h($statusClass) ?>">
-        <?= h($item->status) ?>
-    </span>
+                                                <?= h($displayStatus) ?>
+                                            </span>
 
                                             <?= $this->Html->link(
                                                 'View item',
@@ -321,6 +329,7 @@ $filters = [
                                                     'controller' => 'Items',
                                                     'action' => 'view',
                                                     $item->item_id,
+                                                    '?' => ['from' => 'donations']
                                                 ],
                                                 [
                                                     'class' => 'rh-review-btn'
@@ -333,6 +342,7 @@ $filters = [
                                                     'controller' => 'Items',
                                                     'action' => 'edit',
                                                     $item->item_id,
+                                                    '?' => ['from' => 'donations']
                                                 ],
                                                 [
                                                     'class' => 'rh-index-edit-btn',

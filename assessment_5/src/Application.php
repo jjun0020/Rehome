@@ -34,6 +34,7 @@ use Authentication\AuthenticationServiceInterface;
 use Authentication\AuthenticationServiceProviderInterface;
 use Authentication\Middleware\AuthenticationMiddleware;
 use Psr\Http\Message\ServerRequestInterface;
+use Cake\Console\CommandCollection;
 
 /**
  * Application setup class.
@@ -180,4 +181,17 @@ class Application extends BaseApplication
 
         return $eventManager;
     }
+
+    /**
+     * Console Command for expire_allocations
+     */
+    public function console(CommandCollection $commands): CommandCollection{
+        $commands = parent::console($commands);
+
+        // register expiry command as bin/cake expire_allocations
+        $commands->add('expire_allocations', \App\Command\ExpireAllocationsCommand::class);
+
+        return $commands;
+    }
+
 }

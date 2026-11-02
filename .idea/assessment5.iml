@@ -91,6 +91,12 @@
       <excludeFolder url="file://$MODULE_DIR$/assessment_5/vendor/theseer/tokenizer" />
       <excludeFolder url="file://$MODULE_DIR$/assessment_5/vendor/twig/markdown-extra" />
       <excludeFolder url="file://$MODULE_DIR$/assessment_5/vendor/twig/twig" />
+      <excludeFolder url="file://$MODULE_DIR$/assessment_5/vendor/dompdf/dompdf" />
+      <excludeFolder url="file://$MODULE_DIR$/assessment_5/vendor/dompdf/php-font-lib" />
+      <excludeFolder url="file://$MODULE_DIR$/assessment_5/vendor/dompdf/php-svg-lib" />
+      <excludeFolder url="file://$MODULE_DIR$/assessment_5/vendor/friendsofcake/cakepdf" />
+      <excludeFolder url="file://$MODULE_DIR$/assessment_5/vendor/masterminds/html5" />
+      <excludeFolder url="file://$MODULE_DIR$/assessment_5/vendor/sabberworm/php-css-parser" />
     </content>
     <orderEntry type="inheritedJdk" />
     <orderEntry type="sourceFolder" forTests="false" />

@@ -1,0 +1,452 @@
+
+/* =========================================
+   ReHome - Staff Allocations Management
+   ========================================= */
+
+.rh-alloc-page {
+    padding: 32px 38px 48px;
+    max-width: 1600px;
+    margin: 0 auto;
+    color: #263f35;
+}
+
+/* Header */
+
+.rh-alloc-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 32px;
+}
+
+.rh-alloc-eyebrow {
+    color: #bd6749;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    margin: 0 0 12px;
+}
+
+.rh-alloc-header h1 {
+    color: #203d32;
+    font-size: 30px;
+    font-weight: 700;
+    margin: 0 0 10px;
+}
+
+.rh-alloc-subtitle {
+    color: #7c8984;
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 0;
+}
+
+/* Card */
+
+.rh-alloc-card {
+    background: #ffffff;
+    border: 1px solid #ecece7;
+    border-radius: 17px;
+    box-shadow: 0 3px 18px rgba(31, 54, 42, 0.035);
+    overflow: hidden;
+}
+
+.rh-alloc-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 28px 30px;
+    border-bottom: 1px solid #edf0ec;
+}
+
+.rh-alloc-card-header h2 {
+    color: #203d32;
+    font-size: 19px;
+    font-weight: 700;
+    margin: 0 0 7px;
+}
+
+.rh-alloc-card-header p {
+    color: #87918b;
+    font-size: 13px;
+    margin: 0;
+}
+
+.rh-alloc-count {
+    flex-shrink: 0;
+    background: #f1f5f0;
+    color: #4d6957;
+    border-radius: 20px;
+    padding: 8px 14px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* Table */
+
+.rh-alloc-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.rh-alloc-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-spacing: 0;
+    min-width: 1180px;
+    font-size: 13px;
+}
+
+.rh-alloc-table thead {
+    background: #f8faf7;
+}
+
+.rh-alloc-table th {
+    padding: 17px 18px;
+    text-align: left;
+    white-space: nowrap;
+    color: #819087;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    border-bottom: 1px solid #e9ede8;
+}
+
+.rh-alloc-table th a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.rh-alloc-table th a:hover {
+    color: #c76545;
+}
+
+.rh-alloc-table td {
+    padding: 20px 18px;
+    border-bottom: 1px solid #f0f2ee;
+    vertical-align: middle;
+    color: #40534a;
+}
+
+.rh-alloc-table tbody tr:hover {
+    background: #fcfdfb;
+}
+
+.rh-alloc-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Text */
+
+.rh-alloc-reference {
+    display: inline-block;
+    font-weight: 700;
+    color: #2a4a3b;
+    white-space: nowrap;
+}
+
+.rh-alloc-item {
+    font-weight: 600;
+    color: #4d6857;
+    white-space: nowrap;
+}
+
+.rh-alloc-person {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+}
+
+.rh-alloc-person i {
+    color: #9caaa0;
+    font-size: 15px;
+}
+
+.rh-alloc-date {
+    display: block;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.rh-alloc-time {
+    display: block;
+    color: #99a49c;
+    font-size: 11px;
+    margin-top: 5px;
+    white-space: nowrap;
+}
+
+.rh-alloc-muted {
+    color: #a3ada5;
+}
+
+.rh-alloc-deadline {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #b77b38;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.rh-alloc-collected {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #44835c;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* Status badges */
+
+.rh-alloc-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.rh-alloc-status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.rh-alloc-status.pending {
+    background: #fff2dd;
+    color: #a97529;
+}
+
+.rh-alloc-status.collected {
+    background: #e4f2e8;
+    color: #43845a;
+}
+
+.rh-alloc-status.expired {
+    background: #f9e4e0;
+    color: #ba5c4b;
+}
+
+.rh-alloc-status.cancelled {
+    background: #f0f0ee;
+    color: #858d86;
+}
+
+.rh-alloc-status.default {
+    background: #e8eef3;
+    color: #607b91;
+}
+
+/* Actions */
+
+.rh-alloc-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+.rh-alloc-view-btn,
+.rh-alloc-edit-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.rh-alloc-view-btn {
+    background: #eef3ee;
+    color: #3e6d4c;
+    border: 1px solid #dce8dc;
+}
+
+.rh-alloc-view-btn:hover {
+    background: #3e6d4c;
+    color: #ffffff;
+}
+
+.rh-alloc-edit-btn {
+    background: #fff4ed;
+    color: #c46b49;
+    border: 1px solid #f1ded1;
+}
+
+.rh-alloc-edit-btn:hover {
+    background: #c46b49;
+    color: #ffffff;
+}
+
+/* Empty state */
+
+.rh-alloc-empty {
+    padding: 65px 20px;
+    text-align: center;
+    color: #88958b;
+}
+
+.rh-alloc-empty i {
+    font-size: 38px;
+    color: #aebdb0;
+}
+
+.rh-alloc-empty h3 {
+    margin: 15px 0 8px;
+    color: #2d493a;
+    font-size: 18px;
+}
+
+.rh-alloc-empty p {
+    font-size: 13px;
+    margin: 0;
+}
+
+/* Pagination */
+
+.rh-alloc-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    padding: 20px 30px;
+    border-top: 1px solid #edf0ec;
+}
+
+.rh-alloc-page-info {
+    color: #89958c;
+    font-size: 12px;
+}
+
+.rh-alloc-pagination-links {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.rh-alloc-pagination-links li {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.rh-alloc-pagination-links li::marker {
+    content: "";
+}
+
+.rh-alloc-pagination-links a,
+.rh-alloc-pagination-links li.current,
+.rh-alloc-pagination-links li.disabled {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 35px;
+    min-height: 35px;
+    padding: 8px 12px;
+    background: #ffffff;
+    border: 1px solid #e6ebe5;
+    border-radius: 8px;
+    color: #50685a;
+    font-size: 12px;
+    text-decoration: none;
+}
+
+.rh-alloc-pagination-links a:hover {
+    background: #f2f6f0;
+    border-color: #b9ceba;
+}
+
+.rh-alloc-pagination-links li.current {
+    background: #c66546;
+    border-color: #c66546;
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.rh-alloc-pagination-links li.disabled {
+    opacity: 0.45;
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+    .rh-alloc-page {
+        padding: 22px 16px 36px;
+    }
+
+    .rh-alloc-header h1 {
+        font-size: 25px;
+    }
+
+    .rh-alloc-card-header {
+        padding: 22px 18px;
+    }
+
+    .rh-alloc-pagination {
+        padding: 18px;
+    }
+}
+
+
+/* Allocation details page */
+
+.rh-alloc-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    padding: 30px;
+}
+
+.rh-alloc-detail-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #edf0ec;
+}
+
+.rh-alloc-detail-field > span {
+    color: #87918b;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.rh-alloc-detail-field > strong {
+    color: #263f35;
+    font-size: 14px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.rh-alloc-detail-footer {
+    padding: 22px 30px;
+    border-top: 1px solid #edf0ec;
+}
+
+@media (max-width: 650px) {
+    .rh-alloc-detail-grid {
+        grid-template-columns: 1fr;
+        padding: 20px;
+    }
+
+    .rh-alloc-detail-footer {
+        padding: 20px;
+    }
+}
+

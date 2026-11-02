@@ -11,18 +11,71 @@ namespace App\Controller;
 class AllocationsController extends AppController
 {
     /**
+     * Current user (staff)
+     */
+    protected function currentStaff(): \App\Model\Entity\User
+    {
+        $identity = $this->Authentication->getIdentity();
+        // Check user has logged in first b4 continuing.
+        if (!$identity) {
+            throw new \Cake\Http\Exception\ForbiddenException(__('Please log in.'));
+        }
+        $user = $identity->getOriginalData();
+        // Check user role is caseworker and has active account.
+        if ($user->role !== 'Staff' || $user->account_status !== 'Active'){
+            throw new \Cake\Http\Exception\ForbiddenException(__('Staff access only.'));
+        }
+
+        // return identity
+        return $this->fetchTable('Users')->get(
+            $user->user_id,
+        );
+    }
+
+    /**
      * Index method
      *
      * @return \Cake\Http\Response|null|void Renders view
      */
+
     public function index()
     {
+        $this->currentStaff();
+        $this->viewBuilder()->setLayout('staff');
+
         $query = $this->Allocations->find()
             ->contain(['RequestItems']);
+
         $allocations = $this->paginate($query);
 
-        $this->set(compact('allocations'));
+        // Collect staff IDs from allocations on this page
+        $staffIds = [];
+
+        foreach ($allocations as $allocation) {
+            if ($allocation->allocated_by !== null) {
+                $staffIds[] = $allocation->allocated_by;
+            }
+        }
+
+        $staffIds = array_unique($staffIds);
+        $staffNames = [];
+
+        if (!empty($staffIds)) {
+            $staffUsers = $this->fetchTable('Users')
+                ->find()
+                ->where(['Users.user_id IN' => $staffIds])
+                ->all();
+
+            foreach ($staffUsers as $user) {
+                $staffNames[$user->user_id] = trim(
+                    $user->first_name . ' ' . $user->last_name
+                );
+            }
+        }
+
+        $this->set(compact('allocations', 'staffNames'));
     }
+
 
     /**
      * View method
@@ -31,21 +84,48 @@ class AllocationsController extends AppController
      * @return \Cake\Http\Response|null|void Renders view
      * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
      */
+
+    /**
+     * View a single allocation.
+     *
+     * @param string|null $id Allocation ID.
+     * @return void
+     */
+
     public function view($id = null)
     {
-        $query = $this->fetchTable('Allocations')->find()
-            ->contain(['RequestItems' => ['Requests' => ['Caseworkers', 'PartnerAgencies']]])
-            ->orderBy(['Requests.submitted_at' => 'DESC']);
+        $this->currentStaff();
+        $this->viewBuilder()->setLayout('staff');
 
-        if ($id !== null) {
-            $allocations->where(['Allocations.item_id' => $id]);
+        $allocation = $this->Allocations->get($id, contain: [
+            'RequestItems' => [
+                'Requests' => [
+                    'Caseworkers',
+                    'PartnerAgencies',
+                ],
+            ],
+        ]);
+
+        // Furniture item linked to the selected request item
+        $item = $this->fetchTable('Items')->get(
+            $allocation->request_item->item_id
+        );
+
+        // Staff member who confirmed the allocation
+        $staff = null;
+
+        if ($allocation->allocated_by !== null) {
+            $staff = $this->fetchTable('Users')
+                ->find()
+                ->where([
+                    'Users.user_id' => $allocation->allocated_by,
+                ])
+                ->first();
         }
 
-        $allocations = $allocations->all();
-        $item = $id !== null ? $this->fetchTable('Items')->get($id) : null;
-
-        $this->set(compact('allocations', 'item'));
+        $this->set(compact('allocation', 'item', 'staff'));
     }
+
 
     /**
      * Add method
@@ -77,6 +157,8 @@ class AllocationsController extends AppController
      */
     public function edit($id = null)
     {
+        $this->currentStaff();
+        $this->viewBuilder()->setLayout('staff');
         $allocation = $this->Allocations->get($id, contain: []);
         if ($this->request->is(['patch', 'post', 'put'])) {
             $allocation = $this->Allocations->patchEntity($allocation, $this->request->getData());
@@ -112,15 +194,136 @@ class AllocationsController extends AppController
     }
 
     /**
-     * Get list of requested items with a pending status.
+     * Alocate a request item to a request.
+     *
      */
-    public function allocate($itemId = null)
+    public function allocate($requestItemId = null)
     {
-        $this->Flash->success(__('Item allocated.'));
-        return $this->redirect(['action' => 'view', $claim->item_id]);
+        $this->request->allowMethod(['post']);
+
+        $staffId = $this->currentStaff()->user_id; // Current logged in staff's id
+        $requestItems = $this->fetchTable('RequestItems'); // Request Items table
+        $items = $this->fetchTable('Items'); // Items table
+        $allocations = $this->fetchTable('Allocations'); // Allocations table
+
+        // claim is the winning request
+        $claim = $requestItems->get($requestItemId, contain: ['Requests']);
+        $conn = $requestItems->getConnection();
+
+        try {
+            $conn->transactional(function () use ($claim, $requestItems, $items, $allocations, $staffId) {
+                // get item that is to be allocated
+                $item = $items->find()
+                    ->where(['Items.item_id' => $claim->item_id])
+                    ->epilog('FOR UPDATE')
+                    ->firstOrFail();
+
+                // recheck item status
+                if($item->status !== 'Available'){
+                    throw new \RuntimeException(__('That item has already been allocated.'));
+                }
+                // recheck request item status
+                if($claim->status !== 'Pending'){
+                    throw new \RuntimeException(__('This claim is no longer pending.'));
+                }
+
+                // set winning request item's status to allocated
+                $claim->status = 'Allocated';
+                $requestItems->saveOrFail($claim);
+                // set item status to allocated
+                $item->status = 'Allocated';
+                $items->saveOrFail($item);
+
+                $requestItems->updateAll(
+                    ['status' => 'Cancelled - allocated elsewhere'],
+                    [
+                        'item_id' => $item->item_id,
+                        'status' => 'Pending',
+                        'request_item_id !=' =>$claim->request_item_id,
+                    ]
+                );
+
+                $this->refreshRequestStatus($claim->request_id);
+
+                $affected = $requestItems->find()
+                    ->select(['request_id'])
+                    ->where([
+                        'item_id' => $item->item_id,
+                        'status' => 'Cancelled',
+                        'request_id !=' => $claim->request_id,
+                    ])
+                    ->distinct()
+                    ->all();
+
+                foreach ($affected as $row){
+                    $this->refreshRequestStatus($row->request_id);
+                }
+
+                // add new allocation
+                $allocation = $allocations->newEmptyEntity();
+                $allocation->request_item_id = $claim->request_item_id;
+                $allocation->status = 'Allocated';
+                // allocated at and generating deadline
+                $now = new \Cake\I18n\FrozenTime();
+                $allocation->allocated_at = $now;
+                $allocation->pickup_deadline = $now->addHours(72);
+                $allocation->allocated_by = $staffId;
+                $allocations->saveOrFail($allocation);
+            });
+
+            $this->Flash->success(__('Item allocated.'));
+        } catch (\RuntimeException $e){
+            $this->Flash->error($e->getMessage());
+        }
+
+        // return to
+        return $this->redirect(['controller' => 'RequestItems', 'action' => 'view']);
     }
 
     /**
-     * 
+     * Set request status based on its request items' statuses.
+     * Some allocated -> Partially allocated,
+     * All allocated -> Ready for Pickup,
+     * All cancelled -> Cancelled
      */
+    protected function refreshRequestStatus(int $requestId): void
+    {
+        $requestItems = $this->fetchTable('RequestItems');
+        $requests = $this->fetchTable('Requests');
+
+        // total request items for this request
+        $total = $requestItems->find()
+            ->where(['request_id' => $requestId])
+            ->count();
+
+        // request has no items
+        if ($total === 0) {
+            return;
+        }
+
+        // count how many request items are allocated and how many cancelled
+        $allocated = $requestItems->find()
+            ->where(['request_id' => $requestId, 'status' => 'Allocated'])
+            ->count();
+
+        $cancelled = $requestItems->find()
+            ->where(['request_id' => $requestId, 'status' => 'Cancelled - allocated elsewhere'])
+            ->count();
+
+        if ($cancelled === $total) {
+            // every item cancelled
+            $status = 'Cancelled';
+        } elseif ($allocated === $total) {
+            $status = 'Ready for pickup';
+        } elseif ($allocated > 0) {
+            $status = 'Partially allocated';
+        } else {
+            // nothing allocated yet, leave the request as it was
+            return;
+        }
+
+        $request = $requests->get($requestId);
+        $request->status = $status;
+        $requests->saveOrFail($request);
+    }
 }

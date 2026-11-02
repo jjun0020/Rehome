@@ -16,7 +16,20 @@ $initials = strtoupper(
     substr($firstName, 0, 1) . substr($lastName, 0, 1)
 );
 
+// Current controller and navigation origin
 $controller = $this->getRequest()->getParam('controller');
+$from = $this->getRequest()->getQuery('from', 'items');
+
+// Highlight Donation Offers when viewing/editing an item
+// that was opened from Donation Offers.
+$isDonationActive =
+    $controller === 'DonationOffers' ||
+    ($controller === 'Items' && $from === 'donations');
+
+// Highlight Furniture Inventory when viewing/editing an item
+// that was opened from Furniture Inventory.
+$isInventoryActive =
+    $controller === 'Items' && $from !== 'donations';
 
 $navItems = [
     [
@@ -24,28 +37,29 @@ $navItems = [
         'icon' => 'bi-grid-1x2',
         'controller' => 'Users',
         'action' => 'staffDashboard',
-        'active' => $controller === 'Users',
+        'active' => $controller === 'Users'
+            && $this->getRequest()->getParam('action') === 'staffDashboard',
     ],
     [
         'label' => 'Donation offers',
         'icon' => 'bi-box-seam',
         'controller' => 'DonationOffers',
         'action' => 'index',
-        'active' => $controller === 'DonationOffers',
+        'active' => $isDonationActive,
     ],
     [
         'label' => 'Furniture inventory',
         'icon' => 'bi-house-door',
         'controller' => 'Items',
         'action' => 'index',
-        'active' => $controller === 'Items',
+        'active' => $isInventoryActive,
     ],
     [
         'label' => 'Item requests',
         'icon' => 'bi-clipboard-check',
-        'controller' => 'Requests',
-        'action' => 'index',
-        'active' => $controller === 'Requests',
+        'controller' => 'RequestItems',
+        'action' => 'view',
+        'active' => $controller === 'RequestItems',
     ],
     [
         'label' => 'Allocations',
@@ -54,6 +68,26 @@ $navItems = [
         'action' => 'index',
         'active' => $controller === 'Allocations',
     ],
+    [
+        'label' => 'Caseworkers',
+        'icon' => 'bi-person-badge',
+        'controller' => 'Users',
+        'action' => 'caseworkers',
+        'active' => $controller === 'Users'
+            && in_array(
+                $this->getRequest()->getParam('action'),
+                ['caseworkers', 'viewCaseworker'],
+                true
+            ),
+    ],
+    [
+        'label' => 'Partner agencies',
+        'icon' => 'bi-buildings',
+        'controller' => 'PartnerAgencies',
+        'action' => 'index',
+        'active' => $controller === 'PartnerAgencies',
+    ],
+
 ];
 ?>
 
