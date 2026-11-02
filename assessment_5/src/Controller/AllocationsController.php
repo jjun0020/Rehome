@@ -197,88 +197,126 @@ class AllocationsController extends AppController
      * Alocate a request item to a request.
      *
      */
+
     public function allocate($requestItemId = null)
     {
         $this->request->allowMethod(['post']);
 
-        $staffId = $this->currentStaff()->user_id; // Current logged in staff's id
-        $requestItems = $this->fetchTable('RequestItems'); // Request Items table
-        $items = $this->fetchTable('Items'); // Items table
-        $allocations = $this->fetchTable('Allocations'); // Allocations table
+        $staffId = $this->currentStaff()->user_id;
 
-        // claim is the winning request
-        $claim = $requestItems->get($requestItemId, contain: ['Requests']);
+        $requestItems = $this->fetchTable('RequestItems');
+        $items = $this->fetchTable('Items');
+        $allocations = $this->fetchTable('Allocations');
+
         $conn = $requestItems->getConnection();
 
         try {
-            $conn->transactional(function () use ($claim, $requestItems, $items, $allocations, $staffId) {
-                // get item that is to be allocated
+            $conn->transactional(function () use (
+                $requestItemId,
+                $requestItems,
+                $items,
+                $allocations,
+                $staffId
+            ) {
+                // Get the selected request item.
+                $claim = $requestItems->get($requestItemId);
+
+                // Lock the inventory item to prevent double allocation.
                 $item = $items->find()
                     ->where(['Items.item_id' => $claim->item_id])
                     ->epilog('FOR UPDATE')
                     ->firstOrFail();
 
-                // recheck item status
-                if($item->status !== 'Available'){
-                    throw new \RuntimeException(__('That item has already been allocated.'));
-                }
-                // recheck request item status
-                if($claim->status !== 'Pending'){
-                    throw new \RuntimeException(__('This claim is no longer pending.'));
+                if ($item->status !== 'Available') {
+                    throw new \RuntimeException(
+                        'This furniture item is no longer available.'
+                    );
                 }
 
-                // set winning request item's status to allocated
+                if ($claim->status !== 'Pending') {
+                    throw new \RuntimeException(
+                        'This request item is no longer pending.'
+                    );
+                }
+
+                // Find the other caseworkers' pending requests
+                // BEFORE updating their statuses.
+                $competingRequests = $requestItems->find()
+                    ->select(['request_id'])
+                    ->where([
+                        'item_id' => $item->item_id,
+                        'status' => 'Pending',
+                        'request_item_id !=' => $claim->request_item_id,
+                    ])
+                    ->distinct()
+                    ->all()
+                    ->extract('request_id')
+                    ->toList();
+
+                // Allocate the selected request item.
                 $claim->status = 'Allocated';
                 $requestItems->saveOrFail($claim);
-                // set item status to allocated
+
+                // Update inventory item status.
                 $item->status = 'Allocated';
                 $items->saveOrFail($item);
 
+                // Cancel all other pending claims for the same item.
                 $requestItems->updateAll(
                     ['status' => 'Cancelled - allocated elsewhere'],
                     [
                         'item_id' => $item->item_id,
                         'status' => 'Pending',
-                        'request_item_id !=' =>$claim->request_item_id,
+                        'request_item_id !=' => $claim->request_item_id,
                     ]
                 );
 
-                $this->refreshRequestStatus($claim->request_id);
-
-                $affected = $requestItems->find()
-                    ->select(['request_id'])
-                    ->where([
-                        'item_id' => $item->item_id,
-                        'status' => 'Cancelled',
-                        'request_id !=' => $claim->request_id,
-                    ])
-                    ->distinct()
-                    ->all();
-
-                foreach ($affected as $row){
-                    $this->refreshRequestStatus($row->request_id);
-                }
-
-                // add new allocation
+                // Create allocation record.
                 $allocation = $allocations->newEmptyEntity();
+
                 $allocation->request_item_id = $claim->request_item_id;
                 $allocation->status = 'Allocated';
-                // allocated at and generating deadline
+
                 $now = new \Cake\I18n\FrozenTime();
+
                 $allocation->allocated_at = $now;
                 $allocation->pickup_deadline = $now->addHours(72);
                 $allocation->allocated_by = $staffId;
+
                 $allocations->saveOrFail($allocation);
+
+                // Refresh the successful caseworker's request.
+                $this->refreshRequestStatus((int)$claim->request_id);
+
+                // Refresh every affected caseworker's request.
+                foreach ($competingRequests as $requestId) {
+                    $this->refreshRequestStatus((int)$requestId);
+                }
             });
 
-            $this->Flash->success(__('Item allocated.'));
-        } catch (\RuntimeException $e){
+            $this->Flash->success(
+                'Item allocated successfully. Competing requests have been cancelled.'
+            );
+
+        } catch (\RuntimeException $e) {
             $this->Flash->error($e->getMessage());
+
+        } catch (\Throwable $e) {
+            \Cake\Log\Log::error(
+                'Allocation failed: ' . $e->getMessage()
+            );
+
+            $this->Flash->error(
+                'Unable to allocate the item. Please try again.'
+            );
         }
 
-        // return to
-        return $this->redirect(['controller' => 'RequestItems', 'action' => 'view']);
+        return $this->redirect([
+            'controller' => 'RequestItems',
+            'action' => 'view',
+        ]);
     }
+
 
     /**
      * Set request status based on its request items' statuses.

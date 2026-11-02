@@ -170,3 +170,4 @@ Jinda (Tool Used: ChatGPT) - I acknowledge that AI was used to help with:
     - 5 Item-level donation review and inventory management: 3rd party opinion when discussing
     confusion regarding the Item and Request Item statuses.
     - 9 Detail pages for PartnerAgency and User controller: resolve errors.
+    - 13 ask AI to help with the Side bar for the Mobile responsive.
