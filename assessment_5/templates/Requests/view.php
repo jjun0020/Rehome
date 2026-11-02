@@ -241,6 +241,13 @@ $requestItems = $request->request_items ?? [];
 
         <?php endif; ?>
 
+        <!--DOWNLOAD PDF BUTTON-->
+        <?= $this->Html->link('Download PDF', [
+            'action' => 'generatepdf',
+            $request->request_id,
+        ], ['class' => 'button', 'target' => '_blank']) ?>
+
+
         <div class="rh-detail-items-footer">
             <i class="bi bi-info-circle"></i>
             <span>
