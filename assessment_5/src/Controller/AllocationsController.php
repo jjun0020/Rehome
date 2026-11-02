@@ -184,6 +184,22 @@ class AllocationsController extends AppController
                     ]
                 );
 
+                $this->refreshRequestStatus($claim->request_id);
+
+                $affected = $requestItems->find()
+                    ->select(['request_id'])
+                    ->where([
+                        'item_id' => $item->item_id,
+                        'status' => 'Cancelled',
+                        'request_id !=' => $claim->request_id,
+                    ])
+                    ->distinct()
+                    ->all();
+
+                foreach ($affected as $row){
+                    $this->refreshRequestStatus($row->request_id);
+                }
+
                 // add new allocation
                 $allocation = $allocations->newEmptyEntity();
                 $allocation->item_id = $item->item_id;
@@ -205,6 +221,49 @@ class AllocationsController extends AppController
     }
 
     /**
-     *
+     * Set request status based on its request items' statuses.
+     * Some allocated -> Partially allocated,
+     * All allocated -> Ready for Pickup,
+     * All cancelled -> Cancelled
      */
+    protected function refreshRequestStatus(int $requestId): void
+    {
+        $requestItems = $this->fetchTable('RequestItems');
+        $requests = $this->fetchTable('Requests');
+
+        // total request items for this request
+        $total = $requestItems->find()
+            ->where(['request_id' => $requestId])
+            ->count();
+
+        // request has no items
+        if ($total === 0) {
+            return;
+        }
+
+        // count how many request items are allocated and how many cancelled
+        $allocated = $requestItems->find()
+            ->where(['request_id' => $requestId, 'status' => 'Allocated'])
+            ->count();
+
+        $cancelled = $requestItems->find()
+            ->where(['request_id' => $requestId, 'status' => 'Cancelled - allocated elsewhere'])
+            ->count();
+
+        if ($cancelled === $total) {
+            // every item cancelled
+            $status = 'Cancelled';
+        } elseif ($allocated === $total) {
+            $status = 'Ready for pickup';
+        } elseif ($allocated > 0) {
+            $status = 'Partially allocated';
+        } else {
+            // nothing allocated yet, leave the request as it was
+            return;
+        }
+
+        $request = $requests->get($requestId);
+        $request->status = $status;
+        $requests->saveOrFail($request);
+    }
 }
