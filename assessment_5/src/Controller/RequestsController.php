@@ -17,6 +17,7 @@ class RequestsController extends AppController
      */
     public function index()
     {
+        $this->viewBuilder()->setLayout('staff');
         $query = $this->Requests->find()
             ->contain(['Caseworkers', 'PartnerAgencies']);
         $requests = $this->paginate($query);
@@ -66,6 +67,7 @@ class RequestsController extends AppController
      */
     public function add()
     {
+        $this->viewBuilder()->setLayout('caseworker');
         $caseworker = $this->currentCaseworker();
         $agency = $caseworker->partner_agency;
 

@@ -292,6 +292,7 @@ class UsersController extends AppController
      */
     public function caseworkerDashboard()
     {
+        $this->viewBuilder()->setLayout('caseworker');
         $identity = $this->Authentication->getIdentity();
         $caseworker = $identity->getOriginalData();
 

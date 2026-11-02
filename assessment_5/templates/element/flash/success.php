@@ -1,11 +1,14 @@
 <?php
 /**
- * @var \App\View\AppView $this
- * @var array $params
  * @var string $message
  */
-if (!isset($params['escape']) || $params['escape'] !== false) {
-    $message = h($message);
-}
 ?>
-<div class="message success" onclick="this.classList.add('hidden')"><?= $message ?></div>
+
+<div class="rh-flash-success" role="status">
+    <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+
+    <div class="rh-flash-success-content">
+        <strong>Action completed successfully</strong>
+        <p><?= h($message) ?></p>
+    </div>
+</div>

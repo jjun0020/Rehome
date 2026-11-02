@@ -1,66 +1,144 @@
 <?php
-/**
- * @var \App\View\AppView $this
- * @var \App\Model\Entity\DonationOffer $donationOffer
- */
+$this->assign('title', 'Donation Offer Details');
+$this->Html->css('donation-offers', ['block' => true]);
 ?>
-<div class="row">
-    <aside class="column">
-        <div class="side-nav">
-            <h4 class="heading"><?= __('Actions') ?></h4>
-            <?= $this->Html->link(__('Edit Donation Offer'), ['action' => 'edit', $donationOffer->donation_offer_id], ['class' => 'side-nav-item']) ?>
-            <?= $this->Form->postLink(__('Delete Donation Offer'), ['action' => 'delete', $donationOffer->donation_offer_id], ['confirm' => __('Are you sure you want to delete # {0}?', $donationOffer->donation_offer_id), 'class' => 'side-nav-item']) ?>
-            <?= $this->Html->link(__('List Donation Offers'), ['action' => 'index'], ['class' => 'side-nav-item']) ?>
-            <?= $this->Html->link(__('New Donation Offer'), ['action' => 'add'], ['class' => 'side-nav-item']) ?>
-        </div>
-    </aside>
-    <div class="column column-80">
-        <div class="donationOffers view content">
-            <h3><?= h($donationOffer->donor_name) ?></h3>
-            <table>
-                <tr>
-                    <th><?= __('Donor Name') ?></th>
-                    <td><?= h($donationOffer->donor_name) ?></td>
-                </tr>
-                <tr>
-                    <th><?= __('Phone Number') ?></th>
-                    <td><?= h($donationOffer->phone_number) ?></td>
-                </tr>
-                <tr>
-                    <th><?= __('Pick Up Suburb') ?></th>
-                    <td><?= h($donationOffer->pick_up_suburb) ?></td>
-                </tr>
-                <tr>
-                    <th><?= __('Donation Offer Id') ?></th>
-                    <td><?= $this->Number->format($donationOffer->donation_offer_id) ?></td>
-                </tr>
-                <tr>
-                    <th><?= __('Submission Date') ?></th>
-                    <td><?= h($donationOffer->submission_date) ?></td>
-                </tr>
-                <tr>
-                    <th><?= __('Can Deliver') ?></th>
-                    <td><?= $donationOffer->can_deliver ? __('Yes') : __('No'); ?></td>
-                </tr>
-            </table>
-            <div class="text">
-                <strong><?= __('Availability') ?></strong>
-                <blockquote>
-                    <?= $this->Text->autoParagraph(h($donationOffer->availability)); ?>
-                </blockquote>
+
+<div class="rh-offer-view">
+
+    <div class="rh-offer-back">
+        <?= $this->Html->link(
+            '<i class="bi bi-arrow-left"></i> Back to donation offers',
+            ['controller' => 'DonationOffers', 'action' => 'index'],
+            [
+                'class' => 'rh-back-btn',
+                'escape' => false
+            ]
+        ) ?>
+    </div>
+
+    <div class="rh-offer-view-header">
+        <div>
+            <div class="rh-offer-eyebrow">
+                DONATION MANAGEMENT / OFFER DETAILS
             </div>
-            <div class="text">
-                <strong><?= __('Access Notes') ?></strong>
-                <blockquote>
-                    <?= $this->Text->autoParagraph(h($donationOffer->access_notes)); ?>
-                </blockquote>
-            </div>
-            <div class="text">
-                <strong><?= __('Collection Arrangement Details') ?></strong>
-                <blockquote>
-                    <?= $this->Text->autoParagraph(h($donationOffer->collection_arrangement_details)); ?>
-                </blockquote>
-            </div>
+
+            <h1>
+                Donation Offer #<?= h($donationOffer->donation_offer_id) ?>
+            </h1>
+
+            <p>
+                View donor information and collection arrangements.
+            </p>
         </div>
     </div>
+
+
+    <!-- Donor information -->
+    <section class="rh-offer-detail-card">
+
+        <div class="rh-offer-card-heading">
+            <div class="rh-offer-card-icon">
+                <i class="bi bi-person"></i>
+            </div>
+
+            <div>
+                <h2>Donor information</h2>
+                <p>Contact and submission details</p>
+            </div>
+        </div>
+
+        <div class="rh-offer-detail-grid">
+
+            <div class="rh-offer-detail-field">
+                <span>DONOR NAME</span>
+                <strong><?= h($donationOffer->donor_name) ?></strong>
+            </div>
+
+            <div class="rh-offer-detail-field">
+                <span>PHONE NUMBER</span>
+                <strong><?= h($donationOffer->phone_number) ?></strong>
+            </div>
+
+            <div class="rh-offer-detail-field">
+                <span>PICKUP SUBURB</span>
+                <strong><?= h($donationOffer->pick_up_suburb) ?></strong>
+            </div>
+
+            <div class="rh-offer-detail-field">
+                <span>SUBMISSION DATE</span>
+                <strong>
+                    <?= $donationOffer->submission_date
+                        ? h($donationOffer->submission_date->format('d M Y'))
+                        : 'Not available' ?>
+                </strong>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- Collection arrangements -->
+    <section class="rh-offer-detail-card">
+
+        <div class="rh-offer-card-heading">
+            <div class="rh-offer-card-icon">
+                <i class="bi bi-truck"></i>
+            </div>
+
+            <div>
+                <h2>Collection arrangements</h2>
+                <p>Delivery and pickup information</p>
+            </div>
+        </div>
+
+        <div class="rh-offer-detail-grid">
+
+            <div class="rh-offer-detail-field">
+                <span>CAN DELIVER</span>
+                <strong>
+                    <?= $donationOffer->can_deliver ? 'Yes' : 'No' ?>
+                </strong>
+            </div>
+
+            <div class="rh-offer-detail-field">
+                <span>AVAILABILITY</span>
+                <p>
+                    <?= nl2br(h($donationOffer->availability ?: 'Not provided')) ?>
+                </p>
+            </div>
+
+        </div>
+
+        <div class="rh-offer-notes">
+
+            <div class="rh-offer-note-block">
+                <div class="rh-offer-note-label">
+                    ACCESS NOTES
+                </div>
+
+                <p>
+                    <?= nl2br(h(
+                        $donationOffer->access_notes ?: 'No access notes provided.'
+                    )) ?>
+                </p>
+            </div>
+
+            <div class="rh-offer-note-block">
+                <div class="rh-offer-note-label">
+                    COLLECTION ARRANGEMENT DETAILS
+                </div>
+
+                <p>
+                    <?= nl2br(h(
+                        $donationOffer->collection_arrangement_details
+                            ?: 'No additional arrangements provided.'
+                    )) ?>
+                </p>
+            </div>
+
+        </div>
+
+    </section>
+
+
 </div>

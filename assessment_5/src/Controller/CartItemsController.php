@@ -64,6 +64,7 @@ class CartItemsController extends AppController
      */
     public function view()
     {
+        $this->viewBuilder()->setLayout('caseworker');
         $user = $this->currentCaseworker();
 
         $cartItems = $this->CartItems->find()

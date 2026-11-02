@@ -306,12 +306,11 @@ class DonationOffersController extends AppController
         return $result;
     }
 
+
     public function index()
     {
-        $this->request->allowMethod(['get']);
         $this->viewBuilder()->setLayout('staff');
 
-        // Only active staff can view donation offers.
         $identity = $this->request->getAttribute('identity');
 
         if (
@@ -324,63 +323,166 @@ class DonationOffersController extends AppController
             );
         }
 
-        $offers = $this->fetchTable('DonationOffers');
-
-        $query = $offers->find()
-            ->contain(['Items'])
-            ->orderBy([
-                'DonationOffers.donation_offer_id' => 'DESC',
-            ]);
-
-        // Search by donor, suburb or reference number.
         $search = trim((string)$this->request->getQuery('search', ''));
+        $filter = (string)$this->request->getQuery('filter', 'all');
+
+        $query = $this->fetchTable('DonationOffers')
+            ->find()
+            ->contain(['Items']);
+
+        // Search by donor name, suburb or offer ID
 
         if ($search !== '') {
+
             $conditions = [
                 'DonationOffers.donor_name LIKE' => '%' . $search . '%',
                 'DonationOffers.pick_up_suburb LIKE' => '%' . $search . '%',
             ];
 
-            if (ctype_digit($search)) {
-                $conditions['DonationOffers.donation_offer_id'] =
-                    (int)$search;
+            // Support both "RH-3" and "3"
+            $searchId = preg_replace('/^RH-/i', '', $search);
+
+            if (ctype_digit($searchId)) {
+                $conditions['DonationOffers.donation_offer_id'] = (int)$searchId;
             }
 
             $query->where(['OR' => $conditions]);
         }
 
-        // Filter offers based on their individual item statuses.
-        $filter = (string)$this->request->getQuery('filter', 'all');
 
-        $filterStatuses = [
+        // Filter by individual item statuses
+        $statusFilters = [
             'new' => ['Submitted'],
             'review' => ['Under review'],
-            'accepted' => ['Accepted - awaiting arrival'],
+            'accepted' => ['Accepted - awaiting arrival', 'Available'],
         ];
 
-        if (isset($filterStatuses[$filter])) {
-            $query->matching('Items', function ($q) use (
-                $filterStatuses,
-                $filter
-            ) {
-                return $q->where([
-                    'Items.status IN' => $filterStatuses[$filter],
-                ]);
-            })->distinct(['DonationOffers.donation_offer_id']);
+        if (isset($statusFilters[$filter])) {
+            $query
+                ->matching('Items', function ($q) use ($statusFilters, $filter) {
+                    return $q->where([
+                        'Items.status IN' => $statusFilters[$filter],
+                    ]);
+                })
+                ->distinct(['DonationOffers.donation_offer_id']);
         }
 
-        $this->paginate = [
+        $query->orderBy([
+            'DonationOffers.donation_offer_id' => 'ASC',
+        ]);
+
+        $donationOffers = $this->paginate($query, [
             'limit' => 10,
-            'maxLimit' => 50,
-        ];
+        ]);
 
-        $donationOffers = $this->paginate($query);
-
-        $this->set(compact(
-            'donationOffers',
-            'search',
-            'filter'
-        ));
+        $this->set(compact('donationOffers', 'search', 'filter'));
     }
+
+
+    public function view($id = null)
+    {
+        $this->viewBuilder()->setLayout('staff');
+
+        $identity = $this->request->getAttribute('identity');
+
+        if (
+            $identity === null ||
+            $identity->get('role') !== 'Staff' ||
+            $identity->get('account_status') !== 'Active'
+        ) {
+            throw new \Cake\Http\Exception\ForbiddenException();
+        }
+
+        $donationOffer = $this->DonationOffers->get(
+            $id,
+            contain: ['Items']
+        );
+
+        $this->set(compact('donationOffer'));
+    }
+
+
+    public function edit($id = null)
+    {
+        // Only active staff can edit donation offers
+        $identity = $this->request->getAttribute('identity');
+
+        if (
+            $identity === null ||
+            $identity->get('role') !== 'Staff' ||
+            $identity->get('account_status') !== 'Active'
+        ) {
+            throw new \Cake\Http\Exception\ForbiddenException(
+                'Staff access required.'
+            );
+        }
+
+        // Load the existing donation offer
+        $donationOffer = $this->DonationOffers->get($id);
+
+        // Display staff sidebar and navigation
+        $this->viewBuilder()->setLayout('staff');
+
+        if ($this->request->is(['patch', 'post', 'put'])) {
+
+            $allowedFields = [
+                'donor_name',
+                'phone_number',
+                'pick_up_suburb',
+                'can_deliver',
+                'availability',
+                'access_notes',
+                'collection_arrangement_details',
+            ];
+
+            $data = array_intersect_key(
+                $this->request->getData(),
+                array_flip($allowedFields)
+            );
+
+            $donationOffer = $this->DonationOffers->patchEntity(
+                $donationOffer,
+                $data,
+                ['fields' => $allowedFields]
+            );
+
+            if ($this->DonationOffers->save($donationOffer)) {
+                $this->Flash->success(
+                    'Donation offer details updated successfully.'
+                );
+
+                return $this->redirect([
+                    'action' => 'view',
+                    $donationOffer->donation_offer_id
+                ]);
+            }
+
+            $this->Flash->error(
+                'Unable to update donation offer details. Please check the form.'
+            );
+        }
+
+        $this->set(compact('donationOffer'));
+    }
+
+    public function browse()
+    {
+        $this->viewBuilder()->setLayout('caseworker');
+        $query = $this->Items->find()
+            // Items with 'Available' status
+            ->where([
+                'Items.status' => 'Available'
+            ])
+            // DO NOT show donor contact details
+            -> contain(['DonationOffers' => function($q) {
+                return $q->select(['DonationOffers.donation_offer_id']);
+            }])
+            // Order item by category, item name
+            ->orderAsc('Items.category');
+
+        $items = $this->paginate($query);
+        $this->set(compact('items'));
+    }
+
 
 }
