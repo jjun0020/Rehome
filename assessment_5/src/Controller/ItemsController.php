@@ -15,10 +15,12 @@ class ItemsController extends AppController
      *
      * @return \Cake\Http\Response|null|void Renders view
      */
+
     public function index()
     {
         $this->viewBuilder()->setLayout('staff');
 
+        // Inventory statuses shown in the staff portal
         $statusOptions = [
             'Available' => 'Available',
             'Allocated' => 'Allocated',
@@ -26,43 +28,97 @@ class ItemsController extends AppController
             'Unavailable' => 'Unavailable',
         ];
 
-        $status = $this->request->getQuery('status');
-        $itemType = $this->request->getQuery('item_type');
-        $condition = $this->request->getQuery('condition');
-        $category = $this->request->getQuery('category');
+        // Get filters from URL
+        $status = (string)$this->request->getQuery('status', '');
+        $itemType = (string)$this->request->getQuery('item_type', '');
+        $condition = (string)$this->request->getQuery('condition', '');
+        $category = (string)$this->request->getQuery('category', '');
+        $search = trim((string)$this->request->getQuery('search', ''));
 
+        // Base inventory query
         $query = $this->Items->find()
             ->contain(['DonationOffers'])
             ->where([
                 'Items.status IN' => array_keys($statusOptions),
             ])
-            ->orderBy(['Items.item_id' => 'ASC']);
+            ->orderBy([
+                'Items.item_id' => 'ASC',
+            ]);
 
-        if (!empty($status) && array_key_exists($status, $statusOptions)) {
-            $query->where(['Items.status' => $status]);
-        }
-        if (!empty($itemType)) {
-            $query->where(['Items.item_type' => $itemType]);
-        }
-        if (!empty($condition)) {
-            $query->where(['Items.condition' => $condition]);
-        }
-        if (!empty($category)) {
-            $query->where(['Items.category' => $category]);
+        // Filter by status
+        if ($status !== '' && array_key_exists($status, $statusOptions)) {
+            $query->where([
+                'Items.status' => $status,
+            ]);
         }
 
+        // Filter by item type
+        if ($itemType !== '') {
+            $query->where([
+                'Items.item_type' => $itemType,
+            ]);
+        }
+
+        // Filter by condition
+        if ($condition !== '') {
+            $query->where([
+                'Items.condition' => $condition,
+            ]);
+        }
+
+        // Filter by category
+        if ($category !== '') {
+            $query->where([
+                'Items.category' => $category,
+            ]);
+        }
+
+        // Search inventory
+        if ($search !== '') {
+
+            $searchConditions = [
+                'Items.description LIKE' => '%' . $search . '%',
+                'Items.item_type LIKE' => '%' . $search . '%',
+                'Items.brand LIKE' => '%' . $search . '%',
+                'Items.model LIKE' => '%' . $search . '%',
+            ];
+
+            // Support item ID searches:
+            // 12, RH-12, RH-0012
+            $itemId = preg_replace('/^RH-0*/i', '', $search);
+
+            if ($itemId !== '' && ctype_digit($itemId)) {
+                $searchConditions['Items.item_id'] = (int)$itemId;
+            }
+
+            $query->where([
+                'OR' => $searchConditions,
+            ]);
+        }
+
+        // Values for optional dropdown filters
         $itemTypes = $this->distinctValues('item_type');
         $conditions = $this->distinctValues('condition');
         $categories = $this->distinctValues('category');
 
+        // Paginate filtered results
         $items = $this->paginate($query);
 
+        // Pass variables to the view
         $this->set(compact(
             'items',
-            'status', 'itemType', 'condition', 'category',
-            'statusOptions', 'itemTypes', 'conditions', 'categories'
+            'status',
+            'itemType',
+            'condition',
+            'category',
+            'search',
+            'statusOptions',
+            'itemTypes',
+            'conditions',
+            'categories'
         ));
     }
+
 
     /**
      * Distinct non-empty values for one column, restricted to the statuses
