@@ -280,6 +280,16 @@ class RequestsController extends AppController
 
     /**
      * Option to generate and download a PDF version of the request.
+     * 
+     * CakePDf configuiration required to make pdf download work. 
+     * 
+     * 'CakePdf' => [
+     *      'engine' => [
+     *      'className' => \CakePdf\Pdf\Engine\DompdfEngine::class,
+     *  ],
+     *  'orientation' => 'portrait',
+     *  'margin' => ['top' => 15, 'bottom' => 15, 'left' => 15, 'right' => 15],
+     *  ],
      */
     public function generatepdf($id = null )
     {
