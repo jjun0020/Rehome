@@ -16,7 +16,20 @@ $initials = strtoupper(
     substr($firstName, 0, 1) . substr($lastName, 0, 1)
 );
 
+// Current controller and navigation origin
 $controller = $this->getRequest()->getParam('controller');
+$from = $this->getRequest()->getQuery('from', 'items');
+
+// Highlight Donation Offers when viewing/editing an item
+// that was opened from Donation Offers.
+$isDonationActive =
+    $controller === 'DonationOffers' ||
+    ($controller === 'Items' && $from === 'donations');
+
+// Highlight Furniture Inventory when viewing/editing an item
+// that was opened from Furniture Inventory.
+$isInventoryActive =
+    $controller === 'Items' && $from !== 'donations';
 
 $navItems = [
     [
@@ -31,14 +44,14 @@ $navItems = [
         'icon' => 'bi-box-seam',
         'controller' => 'DonationOffers',
         'action' => 'index',
-        'active' => $controller === 'DonationOffers',
+        'active' => $isDonationActive,
     ],
     [
         'label' => 'Furniture inventory',
         'icon' => 'bi-house-door',
         'controller' => 'Items',
         'action' => 'index',
-        'active' => $controller === 'Items',
+        'active' => $isInventoryActive,
     ],
     [
         'label' => 'Item requests',

@@ -329,6 +329,7 @@ $filters = [
                                                     'controller' => 'Items',
                                                     'action' => 'view',
                                                     $item->item_id,
+                                                    '?' => ['from' => 'donations']
                                                 ],
                                                 [
                                                     'class' => 'rh-review-btn'
@@ -341,6 +342,7 @@ $filters = [
                                                     'controller' => 'Items',
                                                     'action' => 'edit',
                                                     $item->item_id,
+                                                    '?' => ['from' => 'donations']
                                                 ],
                                                 [
                                                     'class' => 'rh-index-edit-btn',

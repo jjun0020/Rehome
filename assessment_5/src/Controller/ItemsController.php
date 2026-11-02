@@ -17,8 +17,20 @@ class ItemsController extends AppController
      */
     public function index()
     {
+        $this->viewBuilder()->setLayout('staff');
+
         $query = $this->Items->find()
-            ->contain(['DonationOffers']);
+            ->contain(['DonationOffers'])
+            ->where([
+                'Items.status IN' => [
+                    'Available',
+                    'Allocated',
+                    'Collected',
+                    'Unavailable',
+                ],
+            ])
+            ->orderBy(['Items.item_id' => 'ASC']);
+
         $items = $this->paginate($query);
 
         $this->set(compact('items'));

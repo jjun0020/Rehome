@@ -9,6 +9,13 @@ $this->Html->css('item-details', ['block' => true]);
 $this->Html->css('donation-offers', ['block' => true]);
 $notesError = $this->request->getQuery('error') === 'notes';
 
+
+$from = $this->request->getQuery('from', 'items');
+
+$backUrl = $from === 'donations'
+    ? ['controller' => 'DonationOffers', 'action' => 'index']
+    : ['controller' => 'Items', 'action' => 'index'];
+
 $offerId = $item->donation_offer_id;
 $status = (string)($item->status ?? 'Submitted');
 
@@ -38,11 +45,12 @@ $display = static function ($value): string {
     <!-- Back navigation -->
     <div class="rh-offer-back">
         <?= $this->Html->link(
-            '<i class="bi bi-arrow-left"></i> Back to donation offers',
-            ['controller' => 'DonationOffers', 'action' => 'index'],
+            '<i class="bi bi-arrow-left"></i> Back to ' .
+            ($from === 'donations' ? 'Donation Offers' : 'Items Management'),
+            $backUrl,
             [
-                'class' => 'rh-back-btn',
-                'escape' => false
+                'escape' => false,
+                'class' => 'rh-item-back-btn'
             ]
         ) ?>
     </div>
