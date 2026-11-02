@@ -37,15 +37,45 @@ class AllocationsController extends AppController
      *
      * @return \Cake\Http\Response|null|void Renders view
      */
+
     public function index()
     {
+        $this->currentStaff();
         $this->viewBuilder()->setLayout('staff');
+
         $query = $this->Allocations->find()
             ->contain(['RequestItems']);
+
         $allocations = $this->paginate($query);
 
-        $this->set(compact('allocations'));
+        // Collect staff IDs from allocations on this page
+        $staffIds = [];
+
+        foreach ($allocations as $allocation) {
+            if ($allocation->allocated_by !== null) {
+                $staffIds[] = $allocation->allocated_by;
+            }
+        }
+
+        $staffIds = array_unique($staffIds);
+        $staffNames = [];
+
+        if (!empty($staffIds)) {
+            $staffUsers = $this->fetchTable('Users')
+                ->find()
+                ->where(['Users.user_id IN' => $staffIds])
+                ->all();
+
+            foreach ($staffUsers as $user) {
+                $staffNames[$user->user_id] = trim(
+                    $user->first_name . ' ' . $user->last_name
+                );
+            }
+        }
+
+        $this->set(compact('allocations', 'staffNames'));
     }
+
 
     /**
      * View method
@@ -54,20 +84,32 @@ class AllocationsController extends AppController
      * @return \Cake\Http\Response|null|void Renders view
      * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
      */
+
+    /**
+     * View a single allocation.
+     *
+     * @param string|null $id Allocation ID.
+     * @return void
+     */
     public function view($id = null)
     {
-        $query = $this->fetchTable('Allocations')->find()
-            ->contain(['RequestItems' => ['Requests' => ['Caseworkers', 'PartnerAgencies']]])
-            ->orderBy(['Requests.submitted_at' => 'DESC']);
+        $this->currentStaff();
+        $this->viewBuilder()->setLayout('staff');
 
-        if ($id !== null) {
-            $allocations->where(['Allocations.item_id' => $id]);
-        }
+        $allocation = $this->Allocations->get($id, contain: [
+            'RequestItems' => [
+                'Requests' => [
+                    'Caseworkers',
+                    'PartnerAgencies',
+                ],
+            ],
+        ]);
 
-        $allocations = $allocations->all();
-        $item = $id !== null ? $this->fetchTable('Items')->get($id) : null;
+        $item = $this->fetchTable('Items')->get(
+            $allocation->request_item->item_id
+        );
 
-        $this->set(compact('allocations', 'item'));
+        $this->set(compact('allocation', 'item'));
     }
 
     /**
@@ -100,6 +142,8 @@ class AllocationsController extends AppController
      */
     public function edit($id = null)
     {
+        $this->currentStaff();
+        $this->viewBuilder()->setLayout('staff');
         $allocation = $this->Allocations->get($id, contain: []);
         if ($this->request->is(['patch', 'post', 'put'])) {
             $allocation = $this->Allocations->patchEntity($allocation, $this->request->getData());
@@ -136,7 +180,7 @@ class AllocationsController extends AppController
 
     /**
      * Alocate a request item to a request.
-     * 
+     *
      */
     public function allocate($requestItemId = null)
     {
@@ -217,7 +261,7 @@ class AllocationsController extends AppController
             $this->Flash->error($e->getMessage());
         }
 
-        // return to 
+        // return to
         return $this->redirect(['controller' => 'RequestItems', 'action' => 'view']);
     }
 

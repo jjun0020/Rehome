@@ -17,7 +17,7 @@ $this->Html->css('staff-items', ['block' => true]);
     <header class="rh-items-header">
         <div>
             <p class="rh-items-eyebrow">INVENTORY MANAGEMENT</p>
-            <h1>Inventory items</h1>
+            <h1>Items Management</h1>
             <p class="rh-items-subtitle">
                 Manage donated furniture and appliances, review their
                 condition and track inventory availability.
