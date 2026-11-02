@@ -4,7 +4,7 @@
  * ReHome Staff - Items with Pending Requests
  *
  * @var \App\View\AppView $this
- * @var iterable<\App\Model\Entity\Item> $items
+ * @var \Cake\ORM\ResultSet $items
  */
 
 $this->assign('title', 'Pending item requests');
@@ -16,8 +16,12 @@ $this->Html->css('staff-pending-items', ['block' => true]);
     <!-- Page header -->
     <header class="rh-pending-header">
         <div>
-            <p class="rh-pending-eyebrow">ALLOCATION MANAGEMENT</p>
+            <p class="rh-pending-eyebrow">
+                ALLOCATION MANAGEMENT
+            </p>
+
             <h1>Items with pending requests</h1>
+
             <p class="rh-pending-subtitle">
                 Review items requested by caseworkers and manage
                 allocation decisions.
@@ -43,9 +47,12 @@ $this->Html->css('staff-pending-items', ['block' => true]);
 
         <?php if ($items->isEmpty()): ?>
 
+            <!-- Empty state -->
             <div class="rh-pending-empty">
                 <i class="bi bi-inbox"></i>
+
                 <h3>No pending requests</h3>
+
                 <p>
                     There are currently no items with pending requests.
                 </p>
@@ -63,7 +70,7 @@ $this->Html->css('staff-pending-items', ['block' => true]);
                         <th>CATEGORY</th>
                         <th>ITEM TYPE</th>
                         <th>DESCRIPTION</th>
-                        <th>INVENTORY STATUS</th>
+                        <th>REQUEST-ITEM STATUS</th>
                         <th>ACTIONS</th>
                     </tr>
                     </thead>
@@ -72,19 +79,9 @@ $this->Html->css('staff-pending-items', ['block' => true]);
 
                     <?php foreach ($items as $item): ?>
 
-                        <?php
-                        $statusClass = match ($item->status) {
-                            'Available' => 'available',
-                            'Allocated' => 'allocated',
-                            'Accepted - awaiting arrival' => 'awaiting',
-                            'Under review' => 'review',
-                            'Rejected' => 'rejected',
-                            default => 'default',
-                        };
-                        ?>
-
                         <tr>
 
+                            <!-- Item reference -->
                             <td>
                                     <span class="rh-pending-ref">
                                         RH-<?= str_pad(
@@ -96,12 +93,14 @@ $this->Html->css('staff-pending-items', ['block' => true]);
                                     </span>
                             </td>
 
+                            <!-- Category -->
                             <td>
                                     <span class="rh-pending-category">
                                         <?= h($item->category) ?>
                                     </span>
                             </td>
 
+                            <!-- Item type -->
                             <td>
                                 <strong class="rh-pending-item-type">
                                     <?= h(ucwords(str_replace(
@@ -112,19 +111,25 @@ $this->Html->css('staff-pending-items', ['block' => true]);
                                 </strong>
                             </td>
 
+                            <!-- Description -->
                             <td>
                                 <p class="rh-pending-description">
-                                    <?= h($item->description ?: 'No description') ?>
+                                    <?= h(
+                                        $item->description
+                                            ?: 'No description'
+                                    ) ?>
                                 </p>
                             </td>
 
+                            <!-- Request-item status -->
                             <td>
-                                    <span class="rh-pending-status <?= h($statusClass) ?>">
+                                    <span class="rh-pending-status pending">
                                         <span class="rh-pending-dot"></span>
-                                        <?= h($item->status) ?>
+                                        Pending
                                     </span>
                             </td>
 
+                            <!-- View requests -->
                             <td>
                                 <?= $this->Html->link(
                                     '<i class="bi bi-eye"></i> View requests',

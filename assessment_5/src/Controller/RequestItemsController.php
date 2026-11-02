@@ -118,6 +118,7 @@ class RequestItemsController extends AppController
      */
     public function details($id = null)
     {
+        $this->viewBuilder()->setLayout('staff');
         // Fetch Items table and get specific item based on ID given.
         $items = $this->fetchTable('Items');
         $item = $items->get($id);

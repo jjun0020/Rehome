@@ -280,3 +280,8 @@
         padding: 15px;
     }
 }
+
+.rh-pending-status.pending {
+    color: #a4773e;
+    background: #f7ecdf;
+}

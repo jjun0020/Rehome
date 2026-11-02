@@ -11,6 +11,28 @@ namespace App\Controller;
 class AllocationsController extends AppController
 {
     /**
+     * Current user (staff)
+     */
+    protected function currentStaff(): \App\Model\Entity\User
+    {
+        $identity = $this->Authentication->getIdentity();
+        // Check user has logged in first b4 continuing.
+        if (!$identity) {
+            throw new \Cake\Http\Exception\ForbiddenException(__('Please log in.'));
+        }
+        $user = $identity->getOriginalData();
+        // Check user role is caseworker and has active account.
+        if ($user->role !== 'Staff' || $user->account_status !== 'Active'){
+            throw new \Cake\Http\Exception\ForbiddenException(__('Staff access only.'));
+        }
+
+        // return identity
+        return $this->fetchTable('Users')->get(
+            $user->user_id,
+        );
+    }
+
+    /**
      * Index method
      *
      * @return \Cake\Http\Response|null|void Renders view
@@ -113,12 +135,73 @@ class AllocationsController extends AppController
     }
 
     /**
-     * Get list of requested items with a pending status.
+     * Alocate a request item to a request.
+     * 
      */
-    public function allocate($itemId = null)
+    public function allocate($requestItemId = null)
     {
-        $this->Flash->success(__('Item allocated.'));
-        return $this->redirect(['action' => 'view', $claim->item_id]);
+        $this->request->allowMethod(['post']);
+
+        $staffId = $this->currentStaff()->user_id; // Current logged in staff's id
+        $requestItems = $this->fetchTable('RequestItems'); // Request Items table
+        $items = $this->fetchTable('Items'); // Items table
+        $allocations = $this->fetchTable('Allocations'); // Allocations table
+
+        // the claim is the
+        $claim = $requestItems->get($requestItemId, contain: ['Requests']);
+        $conn = $requestItems->getConnection();
+
+        try {
+            $conn->transactional(function () use ($claim, $requestItems, $items, $allocations, $staffId) {
+                // get item that is to be allocated
+                $item = $items->find()
+                    ->where(['Items.item_id' => $claim->item_id])
+                    ->epilog('FOR UPDATE')
+                    ->firstOrFail();
+
+                // recheck item status
+                if($item->status !== 'Available'){
+                    throw new \RuntimeException(__('That item has already been allocated.'));
+                }
+                // recheck request item status
+                if($claim->status !== 'Pending'){
+                    throw new \RuntimeException(__('This claim is no longer pending.'));
+                }
+
+                // set winning request item's status to allocated
+                $claim->status = 'Allocated';
+                $requestItems->saveOrFail($claim);
+                // set item status to allocated
+                $item->status = 'Allocated';
+                $items->saveOrFail($item);
+
+                $requestItems->updateAll(
+                    ['status' => 'Cancelled - allocated elsewhere'],
+                    [
+                        'item_id' => $item->item_id,
+                        'status' => 'Pending',
+                        'request_item_id !=' =>$claim->request_item_id,
+                    ]
+                );
+
+                // add new allocation
+                $allocation = $allocations->newEmptyEntity();
+                $allocation->item_id = $item->item_id;
+                $allocation->request_id = $claim->request_id;
+                $allocation->request_item_id = $claim->request_item_id;
+                $allocation->status = 'Allocated';
+                $allocation->allocated_at = new \Cake\I18n\FrozenTime();
+                $allocation->allocated_by = $staffId;
+                $allocations->saveOrFail($allocation);
+            });
+
+            $this->Flash->success(__('Item allocated.'));
+        } catch (\RuntimeException $e){
+            $this->Flash->error($e->getMessage());
+        }
+
+        // return to 
+        return $this->redirect(['controller' => 'RequestItems', 'action' => 'view']);
     }
 
     /**
