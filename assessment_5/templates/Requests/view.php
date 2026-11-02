@@ -8,6 +8,10 @@
 ?>
 
 <h1>Request <?= h($request->request_reference ?? $request->request_id) ?></h1>
+<?= $this->Html->link('Download PDF', [
+    'action' => 'generatepdf',
+    $request->request_id,
+], ['class' => 'button', 'target' => '_blank']) ?>
 <table class="vertical-table">
     <tr>
         <th>Status</th>

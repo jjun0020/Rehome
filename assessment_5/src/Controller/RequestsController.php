@@ -277,33 +277,44 @@ class RequestsController extends AppController
     }
 
     /**
-     * Option to generate and download a PDF version of the request form.
+     * Option to generate and download a PDF version of the request.
      */
-    public function generatepdf(int $id)
+    public function generatepdf($id = null )
     {
-        $identity = $this->Authentication->getIdentity();
-        $user = $identity->getOriginalData();
+        $caseworker = $this->currentCaseworker();
+
+        // no id means no request to render
+        if ($id === null) {
+            throw new \Cake\Http\Exception\NotFoundException(__('Request not found.'));
+        }
 
         $request = $this->Requests->get($id, contain: [
-            'Caseworkers' => ['PartnerAgency'],
+            'PartnerAgencies',
+            'Caseworkers',
             'RequestItems' => ['Items'],
         ]);
 
-        // Ownership check: own request, or staff.
-        if ($user->role !== 'Staff' && $request->caseworker_id !== $user->user_id) {
-            throw new \Cake\Http\Exception\ForbiddenException(__('You cannot view this request.'));
-        }
+        // build pdf
+        $view = new \CakePdf\View\PdfView(
+            $this->request,
+            $this->response,
+            $this->getEventManager(),
+            [
+                'template' => 'pdf',
+                'layout' => 'pdf',
+                'pdfConfig' => [
+                    'orientation' => 'portrait',
+                    'margin' => ['top' => 15, 'bottom' => 15, 'left' => 15, 'right' => 15],
+                ],
+            ]
+        );
 
-        $this->viewBuilder()
-            ->setTemplate('pdf')
-            ->setLayout('pdf')
-            ->setClassName('CakePdf.Pdf')
-            ->setOption('pdfConfig', [
-                'orientation' => 'portrait',
-                'margin' => ['top' => 15, 'bottom' => 15, 'left' => 15, 'right' => 15],
-            ]);
+        $view->set(compact('request'));
 
-        $this->set(compact('request'));
-        $this->set('isStaff', $user->role === 'Staff');
-        }
+        $filename = 'request-' . ($request->request_reference ?? $request->request_id) . '.pdf';
+        return $this->response
+            ->withType('application/pdf')
+            ->withDownload($filename)
+            ->withStringBody($view->render());
+    }
 }
