@@ -241,11 +241,37 @@ $requestItems = $request->request_items ?? [];
 
         <?php endif; ?>
 
-        <!--DOWNLOAD PDF BUTTON-->
-        <?= $this->Html->link('Download PDF', [
-            'action' => 'generatepdf',
-            $request->request_id,
-        ], ['class' => 'button', 'target' => '_blank']) ?>
+
+        <!-- Download PDF -->
+        <div class="rh-request-pdf-section">
+            <div class="rh-request-pdf-info">
+        <span class="rh-request-pdf-icon">
+            <i class="bi bi-file-earmark-pdf"></i>
+        </span>
+
+                <div>
+                    <strong>Request summary</strong>
+                    <p>Download a PDF copy of this request and its items.</p>
+                </div>
+            </div>
+
+            <?= $this->Html->link(
+                '<i class="bi bi-download"></i> Download PDF',
+                [
+                    'controller' => 'Requests',
+                    'action' => 'generatepdf',
+                    $request->request_id,
+                ],
+                [
+                    'class' => 'rh-request-pdf-btn',
+                    'escape' => false,
+                    'target' => '_blank',
+                    'rel' => 'noopener',
+                    'aria-label' => 'Download PDF for request ' . $reference,
+                ]
+            ) ?>
+        </div>
+
 
 
         <div class="rh-detail-items-footer">
