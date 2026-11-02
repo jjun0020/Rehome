@@ -202,11 +202,12 @@ class AllocationsController extends AppController
 
                 // add new allocation
                 $allocation = $allocations->newEmptyEntity();
-                $allocation->item_id = $item->item_id;
-                $allocation->request_id = $claim->request_id;
                 $allocation->request_item_id = $claim->request_item_id;
                 $allocation->status = 'Allocated';
-                $allocation->allocated_at = new \Cake\I18n\FrozenTime();
+                // allocated at and generating deadline
+                $now = new \Cake\I18n\FrozenTime();
+                $allocation->allocated_at = $now;
+                $allocation->pickup_deadline = $now->addHours(72);
                 $allocation->allocated_by = $staffId;
                 $allocations->saveOrFail($allocation);
             });
